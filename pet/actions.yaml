@@ -1,0 +1,155 @@
+# M1 动作定义（设计 v2 §3.3 格式）。
+# frames 里写 "legacy:*" 表示回退到旧 46 帧映射（assets.LEGACY_ACTION_MAP），
+# 新素材并入后逐动作替换为真实帧名（walk_01..walk_08 等）。
+
+idle:
+  frames: ["legacy:"]
+  frame_ms: 900
+  loop: true
+  priority: 3
+  interruptible_by: 2
+  move: {type: none}
+  states: [Ground]
+  on_end: stay
+
+walk:
+  frames: ["legacy:"]
+  frame_ms: 180
+  loop: true
+  priority: 3
+  interruptible_by: 2
+  move: {type: linear, speed: 28}
+  states: [Ground]
+  on_end: stay
+
+sit:
+  frames: ["legacy:"]
+  frame_ms: 900
+  loop: true
+  priority: 3
+  interruptible_by: 2
+  move: {type: none}
+  states: [Ground]
+  on_end: stay
+
+drag:
+  frames: ["legacy:"]
+  frame_ms: 160
+  loop: true
+  priority: 0
+  interruptible_by: 0
+  move: {type: none}          # 位置由拖拽事件直接驱动
+  states: [Dragged]
+  on_end: stay
+
+fall:
+  frames: ["legacy:"]
+  frame_ms: 120
+  loop: true
+  priority: 2
+  interruptible_by: 0
+  move: {type: none}          # 位置由重力积分驱动（R7 接入 physics）
+  states: [Air]
+  on_end: land
+
+land:
+  frames: ["legacy:"]
+  frame_ms: 130
+  loop: false
+  priority: 2
+  interruptible_by: 1    # P1 反射可打断落地压扁；UX：落地后 260ms 内双击起跳不应被吞（r11）
+  move: {type: none}
+  states: [Ground]
+  on_end: stay
+
+jump:
+  frames: ["legacy:"]
+  frame_ms: 500
+  loop: true
+  priority: 1
+  interruptible_by: 0
+  move: {type: none}          # 抛物线由物理积分驱动（R11）
+  states: [Air]
+  on_end: stay
+
+climb:
+  frames: ["legacy:"]
+  frame_ms: 220
+  loop: true
+  priority: 3
+  interruptible_by: 0      # 半墙上只有 P0（拖拽）能打断；到顶/坠落走自然结束
+  move: {type: none}       # 垂直位移由物理积分驱动（R13）
+  states: [WallL, WallR]
+  on_end: stay
+
+hang:
+  frames: ["legacy:"]
+  frame_ms: 900
+  per_frame_ms: [700, 260, 700, 260]   # 23(挂)↔24(摆)↔25(另一侧)↔24 端点停顿节奏
+  loop: true
+  priority: 3
+  interruptible_by: 0      # 挂在天花板上只有拖拽能拽下来
+  move: {type: none}
+  states: [Ceiling]
+  on_end: stay
+
+loaf:
+  frames: ["legacy:"]
+  frame_ms: 900
+  loop: true
+  priority: 3
+  interruptible_by: 2
+  move: {type: none}
+  states: [Ground]
+  on_end: stay
+
+sneak:
+  frames: ["legacy:"]
+  frame_ms: 260
+  loop: true
+  priority: 3
+  interruptible_by: 2
+  move: {type: linear, speed: 12}
+  states: [Ground]
+  on_end: stay
+
+look_around:
+  frames: ["legacy:"]
+  frame_ms: 500
+  loop: true
+  priority: 3
+  interruptible_by: 2
+  move: {type: none}
+  states: [Ground]
+  on_end: stay
+
+sit_look:
+  frames: ["legacy:"]
+  frame_ms: 470
+  per_frame_ms: [500, 400, 500, 400]   # 26↔27↔28↔29 转头节奏（与 assets.LEGACY_ACTION_MAP 一致）
+  loop: true
+  priority: 3
+  interruptible_by: 2
+  move: {type: none}
+  states: [Ground]
+  on_end: stay
+
+groom:
+  frames: ["legacy:"]
+  frame_ms: 700
+  loop: true
+  priority: 3
+  interruptible_by: 2
+  move: {type: none}
+  states: [Ground]
+  on_end: stay
+
+tail_sway:
+  frames: ["legacy:"]
+  frame_ms: 400
+  loop: true
+  priority: 3
+  interruptible_by: 2
+  move: {type: none}
+  states: [Ground]
+  on_end: stay

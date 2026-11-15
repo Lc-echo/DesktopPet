@@ -1,0 +1,114 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<Mascot xmlns="http://www.group-finity.com/Mascot" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.group-finity.com/Mascot Mascot.xsd">
+
+    <BehaviorList>
+        <!-- 2026-11-13 功能包：追鼠标开启（原 Hidden+0），追完盯着鼠标看 -->
+        <Behavior Name="ChaseMouse" Frequency="15">
+            <NextBehaviorList Add="false">
+                <BehaviorReference Name="SitAndFaceMouse" Frequency="1"/>
+            </NextBehaviorList>
+        </Behavior>
+
+        <Behavior Name="SitAndFaceMouse" Frequency="0">
+            <NextBehaviorList Add="false">
+                <BehaviorReference Name="SitAndFaceMouse" Frequency="100"/>
+                <BehaviorReference Name="SitAndSpinHead" Frequency="1"/>
+                <BehaviorReference Name="SitWhileDanglingLegs" Frequency="1"/>
+                <!-- 逃逸通道：防止"盯着鼠标"自循环锁死 -->
+                <BehaviorReference Name="WalkAlongWorkAreaFloor" Frequency="30"/>
+            </NextBehaviorList>
+        </Behavior>
+
+        <Behavior Name="SitAndSpinHead" Frequency="0">
+            <NextBehaviorList Add="false">
+                <BehaviorReference Name="SitAndFaceMouse" Frequency="1"/>
+            </NextBehaviorList>
+        </Behavior>
+
+        <!-- ALWAYS REQUIRED -->
+        <Behavior Name="Fall" Frequency="0" Hidden="true"/>
+
+        <!-- ALWAYS REQUIRED -->
+        <Behavior Name="Dragged" Frequency="0" Hidden="true"/>
+
+        <!-- ALWAYS REQUIRED -->
+        <Behavior Name="Thrown" Frequency="0" Hidden="true"/>
+
+        <!-- On the Floor -->
+        <Condition Condition="#{mascot.environment.floor.isOn(mascot.anchor)}">
+            <Behavior Name="StandUp" Frequency="200"/>
+            <Behavior Name="SitDown" Frequency="200">
+                <NextBehaviorList Add="true">
+                    <BehaviorReference Name="SitWhileDanglingLegs" Frequency="100"/>
+                    <BehaviorReference Name="LieDown" Frequency="100"/>
+                </NextBehaviorList>
+            </Behavior>
+            <Behavior Name="SitWhileDanglingLegs" Frequency="0"/>
+            <Behavior Name="LieDown" Frequency="0">
+                <NextBehaviorList Add="false">
+                    <BehaviorReference Name="SitDown" Frequency="100"/>
+                    <BehaviorReference Name="CrawlAlongIECeiling" Frequency="100"
+                                       Condition="${mascot.environment.activeIE.topBorder.isOn(mascot.anchor)}"/>
+                    <BehaviorReference Name="CrawlAlongWorkAreaFloor" Frequency="100"
+                                       Condition="${mascot.environment.workArea.bottomBorder.isOn(mascot.anchor) || mascot.environment.screen.bottomBorder.isOn(mascot.anchor)}"/>
+                </NextBehaviorList>
+            </Behavior>
+
+            <!-- 2026-11-13 功能包：睡觉 / 舔毛 / 举牌（随机触发，右键菜单也可手动点） -->
+            <Behavior Name="Sleep" Frequency="60"/>
+            <Behavior Name="LickFur" Frequency="40"/>
+            <Behavior Name="PresentSign" Frequency="30"/>
+        </Condition>
+
+        <!-- On the Wall: 仅保留脱离动作，防止被拖拽丢到屏幕/窗口侧边时粘在墙上 -->
+        <Condition Condition="#{mascot.environment.wall.isOn(mascot.anchor)}">
+            <Behavior Name="FallFromWall" Frequency="80"
+                      Condition="${!mascot.environment.floor.isOn(mascot.anchor)}"
+                      Hidden="true"/>
+        </Condition>
+
+        <!-- On Work Area Floor (任务栏上沿 workArea.bottom 或任务栏内屏幕最底边 screen.bottom 均可正常走动/爬行) -->
+        <Condition Condition="#{mascot.environment.workArea.bottomBorder.isOn(mascot.anchor) || mascot.environment.screen.bottomBorder.isOn(mascot.anchor)}">
+            <Behavior Name="WalkAlongWorkAreaFloor" Frequency="100"/>
+            <Behavior Name="CrawlAlongWorkAreaFloor" Frequency="10">
+                <NextBehaviorList Add="false">
+                    <!-- Finished Crawling -->
+                    <BehaviorReference Name="LieDown" Frequency="1"/>
+                </NextBehaviorList>
+            </Behavior>
+            <Behavior Name="WalkLeftAlongFloorAndSit" Frequency="100"/>
+            <Behavior Name="WalkRightAlongFloorAndSit" Frequency="100"/>
+            <Behavior Name="WalkLeftAndSit" Frequency="100"/>
+            <Behavior Name="WalkRightAndSit" Frequency="100"/>
+        </Condition>
+
+        <!-- On Top of IE (only when top edge leaves 128px room so window stays y>=0 & visible) -->
+        <Condition Condition="#{mascot.environment.activeIE.topBorder.isOn(mascot.anchor) &amp;&amp;
+                    mascot.environment.activeIE.top &gt;= mascot.environment.workArea.top+128}">
+            <Behavior Name="WalkAlongIECeiling" Frequency="100" Hidden="true"/>
+            <Behavior Name="CrawlAlongIECeiling" Frequency="10" Hidden="true">
+                <NextBehaviorList Add="false">
+                    <!-- Finished Crawling -->
+                    <BehaviorReference Name="LieDown" Frequency="1"/>
+                </NextBehaviorList>
+            </Behavior>
+            <Behavior Name="SitOnTheLeftEdgeOfIE" Frequency="100" Hidden="true"/>
+            <Behavior Name="SitOnTheRightEdgeOfIE" Frequency="100" Hidden="true"/>
+            <Behavior Name="JumpFromLeftEdgeOfIE" Frequency="100"
+                      Condition="${mascot.environment.activeIE.left &gt;= mascot.environment.workArea.left+240}"
+                      Hidden="true"/>
+            <Behavior Name="JumpFromRightEdgeOfIE" Frequency="100"
+                      Condition="${mascot.environment.activeIE.right &lt;= mascot.environment.workArea.right-240}"
+                      Hidden="true"/>
+            <Behavior Name="WalkLeftAlongIEAndSit" Frequency="100" Hidden="true"/>
+            <Behavior Name="WalkRightAlongIEAndSit" Frequency="100" Hidden="true"/>
+            <Behavior Name="WalkLeftAlongIEAndJump" Frequency="100"
+                      Condition="${mascot.environment.activeIE.left &gt;= mascot.environment.workArea.left+240}"
+                      Hidden="true"/>
+            <Behavior Name="WalkRightAlongIEAndJump" Frequency="100"
+                      Condition="${mascot.environment.activeIE.right &lt;= mascot.environment.workArea.right-240}"
+                      Hidden="true"/>
+        </Condition>
+    </BehaviorList>
+</Mascot>

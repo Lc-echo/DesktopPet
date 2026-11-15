@@ -1,0 +1,56 @@
+# ===== 不进仓库的运行时/临时文件 =====
+
+# 便携 JDK(约 291MB,运行时依赖;start_DesktopPet.bat 依赖本机此目录,换机需自行安装)
+tools/jdk25/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 验证脚本临时输出(tools/verify_features.py 的截图目录)
+output/_check/
+
+# ===== 照片类大图不入库(本地保留,按 AGENTS.md 规范不清理)=====
+
+# 豆包 AI 原图(1536px 大图,82 张,约 93MB)
+sprites/
+
+# 动物姿势参考素材图(copainter 收集图)
+动物素材图片/
+
+# 备份目录里的 AI 原图副本
+backup_p6_20261115/sprites/
+backup_*/sprites_*.png
+
+# 可确定性再生的拼图预览(sheet.py 产物)
+output/sheet_final.png
+
+# ===== 备份与 AI 工作文档不入库(本地保留,规范见 AGENTS.md)=====
+
+# 历史备份目录与备份文件(backup_* 目录、*.backup* / *_backup_* 各代后缀,含子目录)
+backup_*/
+**/*.backup*
+**/*_backup_*
+
+# AI 工作文档与工具配置
+.workbuddy/
+.agents/
+.claude/
+.codebuddy/
+.zcode/
+skills-lock.json
+task_plan.md
+findings.md
+progress.md
+
+# 迭代日志与生图提示词(过程稿)
+想法迭代*.md
+打磨日志*.md
+补帧提示词*.md
+pose_prompts.md
+
+# 项目过程文档(本地保留)
+交接卡-自研桌宠.md
+设计-自研桌宠动作系统v2.md
+素材需求总清单.md
+功能动作彩蛋总清单.md
