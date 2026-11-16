@@ -7,8 +7,8 @@
   - 为每个多帧动作自动生成 3 倍缩放棋盘底对比拼图（_拼图预览.png）与 1:1 实速动图（_动图预览.gif）；
   - 未被 actions.xml 引用的旧帧/占位帧单独归入 99_未引用或备用帧_Unused/。
 
-说明：底层管线与双端运行器（DesktopPet.jar / pet/assets.py）仍要求扁平 shime1~87.png，
-本脚本在不破坏任何现有接口的前提下，把人工审核视图按动作完全解耦。
+说明：运行器仍要求扁平 shimeN.png（按 actions.xml 引用按需加载，当前 54 帧、
+编号不连续），本脚本在不破坏运行接口的前提下，把人工审核视图按动作完全解耦。
 """
 import os
 import shutil
@@ -26,10 +26,10 @@ CATEGORIES = [
     ("01_站立_Stand", ["Stand"]),
     ("02_走路与冲刺_Walk_Dash", ["Walk", "Dash"]),
     ("03_爬行_Creep", ["Creep"]),
-    ("04_跳跃坠落落地_Jump_Fall_Bounce", ["Jumping", "Falling", "Bouncing", "Tripping"]),
-    ("05_坐姿与转头晃腿_Sit_Spin_Dangle", [
+    ("04_坠落落地_Fall_Bounce", ["Falling", "Bouncing", "Tripping"]),
+    ("05_坐姿与转头_Sit_Spin", [
         "Sit", "SitAndLookUp", "SitAndLookAtMouse", "SitAndSpinHeadAction",
-        "SitWithLegsUp", "SitWithLegsDown", "SitAndDangleLegs", "SitDownAnim", "StandUpAnim",
+        "SitDownAnim", "StandUpAnim",
     ]),
     ("06_趴卧与起身_Sprawl_Lie", ["Sprawl", "LieDownAnim", "RiseFromLie"]),
     ("07_睡觉Zzz_Sleep", ["SleepZzz"]),
@@ -106,7 +106,7 @@ def main():
         "",
         "本目录由 `export_review_folders.py` 从 `tools/runner/conf/actions.xml` + `tools/runner/img/DesktopPet/` 自动生成，仅供按动作分组审核。",
         "",
-        "> ⚠ **修改源提示**：审核发现问题后，请改原图真源 `sprites/shimeN.png`（再跑 `postprocess.py → make_props.py → fill_frames.py → export_review_folders.py`），不要直接改本目录里的副本。",
+        "> ⚠ **修改源提示**：审核发现问题后，请改原图真源 `sprites/<动作分类>/shimeN.png`（再跑 `postprocess.py → make_props.py → fill_frames.py → export_review_folders.py`），不要直接改本目录里的副本。",
         "",
         "| 审核文件夹 | 包含动作 | 帧序列 |",
         "|---|---|---|",

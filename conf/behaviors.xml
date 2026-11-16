@@ -14,9 +14,8 @@
             <NextBehaviorList Add="false">
                 <BehaviorReference Name="SitAndFaceMouse" Frequency="100"/>
                 <BehaviorReference Name="SitAndSpinHead" Frequency="1"/>
-                <BehaviorReference Name="SitWhileDanglingLegs" Frequency="1"/>
-                <!-- 逃逸通道：防止"盯着鼠标"自循环锁死 -->
-                <BehaviorReference Name="WalkAlongWorkAreaFloor" Frequency="30"/>
+                <!-- 逃逸通道：先站起再走，防止坐姿直接切走路 -->
+                <BehaviorReference Name="StandUpAndWalkAlongFloor" Frequency="30"/>
             </NextBehaviorList>
         </Behavior>
 
@@ -37,26 +36,49 @@
 
         <!-- On the Floor -->
         <Condition Condition="#{mascot.environment.floor.isOn(mascot.anchor)}">
-            <Behavior Name="StandUp" Frequency="200"/>
-            <Behavior Name="SitDown" Frequency="200">
-                <NextBehaviorList Add="true">
-                    <BehaviorReference Name="SitWhileDanglingLegs" Frequency="100"/>
-                    <BehaviorReference Name="LieDown" Frequency="100"/>
+            <Behavior Name="StandUp" Frequency="200">
+                <!-- 不再连续自抽：后续只列其他地板行为，权重沿用默认比例 -->
+                <NextBehaviorList Add="false">
+                    <BehaviorReference Name="SitDown" Frequency="200"/>
+                    <BehaviorReference Name="Sleep" Frequency="60"/>
+                    <BehaviorReference Name="LickFur" Frequency="40"/>
+                    <BehaviorReference Name="PresentSign" Frequency="30"/>
+                    <BehaviorReference Name="ChaseMouse" Frequency="15"/>
                 </NextBehaviorList>
             </Behavior>
-            <Behavior Name="SitWhileDanglingLegs" Frequency="0"/>
+            <Behavior Name="SitDown" Frequency="200">
+                <!-- Add=false 防止坐着再抽中 SitDown 先弹站姿；排除自身，其余权重沿用 -->
+                <NextBehaviorList Add="false">
+                    <BehaviorReference Name="StandUp" Frequency="200"/>
+                    <BehaviorReference Name="LieDown" Frequency="100"/>
+                    <BehaviorReference Name="Sleep" Frequency="60"/>
+                    <BehaviorReference Name="LickFur" Frequency="40"/>
+                    <BehaviorReference Name="PresentSign" Frequency="30"/>
+                    <BehaviorReference Name="ChaseMouse" Frequency="15"/>
+                </NextBehaviorList>
+            </Behavior>
             <Behavior Name="LieDown" Frequency="0">
                 <NextBehaviorList Add="false">
-                    <BehaviorReference Name="SitDown" Frequency="100"/>
-                    <BehaviorReference Name="CrawlAlongIECeiling" Frequency="100"
-                                       Condition="${mascot.environment.activeIE.topBorder.isOn(mascot.anchor)}"/>
+                    <BehaviorReference Name="GetUp" Frequency="100"/>
                     <BehaviorReference Name="CrawlAlongWorkAreaFloor" Frequency="100"
                                        Condition="${mascot.environment.workArea.bottomBorder.isOn(mascot.anchor) || mascot.environment.screen.bottomBorder.isOn(mascot.anchor)}"/>
                 </NextBehaviorList>
             </Behavior>
+            <!-- 趴姿起身（仅由 LieDown/Sleep 的后续列表调用，不参与自主抽取） -->
+            <Behavior Name="GetUp" Frequency="0" Hidden="true"/>
+
+            <!-- 坐姿逃逸走路（先站起再走，仅由 SitAndFaceMouse 调用） -->
+            <Behavior Name="StandUpAndWalkAlongFloor" Frequency="0" Hidden="true"/>
 
             <!-- 2026-11-13 功能包：睡觉 / 舔毛 / 举牌（随机触发，右键菜单也可手动点） -->
-            <Behavior Name="Sleep" Frequency="60"/>
+            <Behavior Name="Sleep" Frequency="60">
+                <!-- 醒来时仍是趴姿，只接起身或爬行，防止抽中站姿类行为硬切 -->
+                <NextBehaviorList Add="false">
+                    <BehaviorReference Name="GetUp" Frequency="100"/>
+                    <BehaviorReference Name="CrawlAlongWorkAreaFloor" Frequency="100"
+                                       Condition="${mascot.environment.workArea.bottomBorder.isOn(mascot.anchor) || mascot.environment.screen.bottomBorder.isOn(mascot.anchor)}"/>
+                </NextBehaviorList>
+            </Behavior>
             <Behavior Name="LickFur" Frequency="40"/>
             <Behavior Name="PresentSign" Frequency="30"/>
         </Condition>
@@ -77,38 +99,8 @@
                     <BehaviorReference Name="LieDown" Frequency="1"/>
                 </NextBehaviorList>
             </Behavior>
-            <Behavior Name="WalkLeftAlongFloorAndSit" Frequency="100"/>
-            <Behavior Name="WalkRightAlongFloorAndSit" Frequency="100"/>
             <Behavior Name="WalkLeftAndSit" Frequency="100"/>
             <Behavior Name="WalkRightAndSit" Frequency="100"/>
-        </Condition>
-
-        <!-- On Top of IE (only when top edge leaves 128px room so window stays y>=0 & visible) -->
-        <Condition Condition="#{mascot.environment.activeIE.topBorder.isOn(mascot.anchor) &amp;&amp;
-                    mascot.environment.activeIE.top &gt;= mascot.environment.workArea.top+128}">
-            <Behavior Name="WalkAlongIECeiling" Frequency="100" Hidden="true"/>
-            <Behavior Name="CrawlAlongIECeiling" Frequency="10" Hidden="true">
-                <NextBehaviorList Add="false">
-                    <!-- Finished Crawling -->
-                    <BehaviorReference Name="LieDown" Frequency="1"/>
-                </NextBehaviorList>
-            </Behavior>
-            <Behavior Name="SitOnTheLeftEdgeOfIE" Frequency="100" Hidden="true"/>
-            <Behavior Name="SitOnTheRightEdgeOfIE" Frequency="100" Hidden="true"/>
-            <Behavior Name="JumpFromLeftEdgeOfIE" Frequency="100"
-                      Condition="${mascot.environment.activeIE.left &gt;= mascot.environment.workArea.left+240}"
-                      Hidden="true"/>
-            <Behavior Name="JumpFromRightEdgeOfIE" Frequency="100"
-                      Condition="${mascot.environment.activeIE.right &lt;= mascot.environment.workArea.right-240}"
-                      Hidden="true"/>
-            <Behavior Name="WalkLeftAlongIEAndSit" Frequency="100" Hidden="true"/>
-            <Behavior Name="WalkRightAlongIEAndSit" Frequency="100" Hidden="true"/>
-            <Behavior Name="WalkLeftAlongIEAndJump" Frequency="100"
-                      Condition="${mascot.environment.activeIE.left &gt;= mascot.environment.workArea.left+240}"
-                      Hidden="true"/>
-            <Behavior Name="WalkRightAlongIEAndJump" Frequency="100"
-                      Condition="${mascot.environment.activeIE.right &lt;= mascot.environment.workArea.right-240}"
-                      Hidden="true"/>
         </Condition>
     </BehaviorList>
 </Mascot>

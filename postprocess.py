@@ -46,7 +46,6 @@ KMEANS_ATOL = 0.3           # 中心收敛判定容差（RGB 均值差）
 #   ⚠ 爬墙(12/13/14)、倒挂(23/24/25)等帧的值与 actions.xml 锚点配套调出，见文件头注意事项
 V_GAP = {
     "shime1.png": 0, "shime2.png": 0, "shime3.png": 0,
-    "shime4.png": 16,                          # 坠落，悬空
     "shime5.png": 5, "shime6.png": 3,          # 被拎
     "shime7.png": 4, "shime8.png": 4,          # 被拎摆动（4 倾角，后颈为枢轴，gap 取中间值）
     "shime9.png": 4, "shime10.png": 4,
@@ -54,7 +53,6 @@ V_GAP = {
     "shime12.png": 15, "shime13.png": 15, "shime14.png": 15,   # 扒墙 3 帧
     "shime18.png": 0, "shime19.png": 0,        # 落地压扁 + 回弹第 2 帧
     "shime20.png": 0, "shime21.png": 0,
-    "shime22.png": 24,                         # 跳跃
     "shime23.png": "top", "shime24.png": "top", "shime25.png": "top",  # 倒挂 3 帧（顶部对齐）
     "shime15.png": 0, "shime16.png": 0, "shime17.png": 0,   # 坐姿转头 6 帧（第三批）
     "shime27.png": 0, "shime28.png": 0, "shime29.png": 0,
@@ -70,8 +68,6 @@ V_GAP = {
     "shime58.png": 15, "shime59.png": 15,                      # 爬墙对侧爪上伸/身体上提（同 12/13/14）
     "shime60.png": 0, "shime61.png": 0, "shime62.png": 0, "shime63.png": 0,  # 步态过渡相（贴地）
     "shime64.png": 16, "shime65.png": 16, "shime66.png": 16,   # 坠落多相（悬空，同 4）
-    "shime67.png": 0,                                          # 起跳蹬地（贴地）
-    "shime68.png": 24,                                         # 腾空最高点（同 22）
     "shime69.png": 0,                                          # 回弹直立过渡（贴地）
     "shime70.png": 0, "shime71.png": 0, "shime72.png": 0, "shime73.png": 0,  # 站坐趴过渡相（贴地）
     "shime74.png": 0,                                          # 爬行收腹待机（贴地）
@@ -84,6 +80,17 @@ V_GAP = {
     "shime88.png": 0, "shime89.png": 0, "shime90.png": 0, "shime91.png": 0,  # 坐姿转头过渡 15/30/45/60°（贴地）
     "shime92.png": 4, "shime93.png": 4, "shime94.png": 4,      # 被拎钟摆左右摆（同 7/8/9）
     "shime95.png": 4,                                         # 悬垂→蜷身挣扎过渡（同 78）
+    "shime96.png": 0,                                         # 坐→趴半蹲过渡（贴地）
+    "shime97.png": 4,                                         # 被拎大左摆（同 92/94，悬空）
+    "shime98.png": 16,                                        # 长坠半展缓冲（同 64/66，悬空）
+    # 2026-11-16 丝滑补帧 99~111（多参考相邻帧生成的中间相位）
+    "shime99.png": 16, "shime100.png": 16, "shime101.png": 16,  # 坠落：半展/展开/收回（悬空，同 4）
+    "shime102.png": 0, "shime103.png": 0,                      # 坐下：微屈/深蹲（贴地）
+    "shime104.png": 0, "shime105.png": 0,                      # 站起：蓄力/半直（贴地）
+    "shime106.png": 0,                                          # 趴下前伸（贴地）
+    "shime107.png": 0, "shime108.png": 0,                      # 趴起：半蹲/半站（贴地）
+    "shime109.png": 0, "shime110.png": 0,                      # 爬行：前伸/蹬收（贴地）
+    "shime111.png": 0,                                          # 落地半蹲（贴地）
 }
 
 # 离群帧体型校正系数：个别新帧原图占比偏大，统一缩放后高出坐姿基准带（85~92px），
@@ -144,11 +151,25 @@ def erode_halo(bg, rgb_arr):
     return mask
 
 
-def strip_backgrounds(files):
+def collect_source_files():
+    """递归收集 sprites（含动作分类子目录）下所有 PNG，返回 文件名 -> 完整路径。
+
+    文件名 shimeN.png 全局唯一，V_GAP/FRAME_SCALE 仍以文件名为键；递归后按
+    文件名排序处理，保证与平铺时代同样的确定性。
+    """
+    path_map = {}
+    for root, _dirs, names in os.walk(SRC):
+        for name in names:
+            if name.lower().endswith(".png"):
+                path_map[name] = os.path.join(root, name)
+    return path_map
+
+
+def strip_backgrounds(files, path_map):
     """阶段 1：逐帧去白底，返回带透明度的 Frame 列表。"""
     frames = []
     for f in files:
-        im = Image.open(os.path.join(SRC, f)).convert("RGBA")
+        im = Image.open(path_map[f]).convert("RGBA")
         rgb_arr = np.array(im.convert("RGB"))
         bg = remove_bg(im, BG_THRESH)
         bg = erode_halo(bg, rgb_arr)
@@ -308,10 +329,11 @@ def make_sheet(images, scale=2):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    files = sorted(f for f in os.listdir(SRC) if f.lower().endswith(".png"))
+    path_map = collect_source_files()
+    files = sorted(path_map)
     log(f"找到 {len(files)} 帧：{files}")
 
-    frames = strip_backgrounds(files)
+    frames = strip_backgrounds(files, path_map)
     scale = compute_global_scale(frames)
     aligned = align_frames(frames, scale)
 

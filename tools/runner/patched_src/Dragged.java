@@ -48,7 +48,8 @@ public class Dragged extends ActionBase {
 
         scaling = Main.getInstance().getSettings().scaling;
         footX = getEnvironment().getCursor().getX() + (int) Math.round(getOffsetX() * scaling);
-        timeToResist = 250;
+        // 2026-11-16 按 owner 要求提前：静止拎约 1.5 秒(初始 28 tick，含随机延长期望 37 tick)进入挣扎
+        timeToResist = 28;
     }
 
     @Override
@@ -71,7 +72,8 @@ public class Dragged extends ActionBase {
         }
 
         final Point anchor = getMascot().getAnchor();
-        if (Math.abs(cursor.getX() + offsetX - anchor.x) >= 5) {
+        // 阈值放宽到 15：小幅移动不重置挣扎计时，只有真正拖动才重新计时
+        if (Math.abs(cursor.getX() + offsetX - anchor.x) >= 15) {
             setTime(0);
         }
 

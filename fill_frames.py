@@ -1,36 +1,33 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-按 pose_prompts.md「偷懒做法」把 output/ 里的核心帧合成标准 46 帧图包：
-  1~33   直接取自 output/（postprocess.py 的产物）
-  34~37  老 IE 彩蛋，复用站立/走路/跳跃帧
-  38~46  额外槽位占位，复用站立帧（43~45 除外：make_props.py 的合成道具帧）
-输出 img/DesktopPet/shime1~46.png，并自动部署到运行目录（逐文件 md5 校验），
-最后校验根 conf/ 交付镜像是否与运行版 conf 一致。
+把 output/ 里实际在用的帧合成图包并部署：
+  按 KEPT_FRAMES（actions.xml 实际引用的 54 帧）从 output/ 取图，输出
+  img/DesktopPet/，自动部署到运行目录（逐文件 md5 校验），并校验根 conf 镜像。
 
-⚠ 重跑须知（见 .workbuddy/memory/2026-11-13.md）：
-  - img/DesktopPet/shime2、shime3 上做过手工像素手术（后腿抬脚、抬头低头对齐背线），
-    shime6~10 于 2026-11-14 切除原图误画的头顶吊绳。手术只存在于 img/DesktopPet，
-    output/ 里没有。本脚本默认**保留**这些帧现状不覆盖（SURGERY_PRESERVE）；
-    确要从 output/ 刷新时加 --refresh-surgery，刷新后必须按记忆文档重新手术/切绳。
-  - 43~45 由 make_props.py 生成（睡觉 Zzz 两相位、举牌木牌），先跑 make_props.py
-    再跑本脚本；牌面文案定制：python make_props.py --sign-text 文案。
-  - 部署终点是运行目录 img/DesktopPet（02:25 事故：只更新了 img/ 没拷进运行器，
-    "验证"验证的是旧图）。部署后需重启 javaw（start_DesktopPet.bat）才生效。
+2026-11-15 精简：帧包从 98 帧（含 41 备用）收缩到实际在用的 57 帧；未引用帧
+  已从各目录删除，output/shime47.png 作为 make_props 合成睡觉帧的原料单独保留。
+
+⚠ 重跑须知：
+  - img/DesktopPet/shime6~9 是切除头顶吊绳后的版本（切绳只存在于 img/DesktopPet，
+    output/ 里是带绳原图），本脚本默认保留不覆盖（SURGERY_PRESERVE）；
+    --refresh-surgery 会用 output 带绳版覆盖，之后必须重新切绳。
+  - 43/44/45/80~83 由 make_props.py 生成，先跑 make_props 再跑本脚本；
+    牌面文案定制：python make_props.py --sign-text 文案。
+  - 部署后需重启（start_DesktopPet.bat）才生效。
 """
 import argparse
 import hashlib
 import os
 import shutil
-import sys
 
 from PIL import Image
 
 from sheet import checkerboard_sheet
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(BASE, "output")     # postprocess.py 的产物
-CHAR_NAME = "DesktopPet"               # 角色名（img/ 下的子目录名，= settings.properties 的 ActiveShimeji）
+SRC = os.path.join(BASE, "output")     # postprocess.py + make_props.py 的产物
+CHAR_NAME = "DesktopPet"               # 角色名（img/ 下子目录名，= settings 的 ActiveShimeji）
 CHAR_DIR = os.path.join(BASE, "img", CHAR_NAME)
 RUNNER_IMG_DIR = os.path.join(BASE, "tools", "runner", "img", CHAR_NAME)
 
@@ -38,19 +35,18 @@ CONF_MIRROR_DIR = os.path.join(BASE, "conf")                    # 交付镜像�
 RUNNER_CONF_DIR = os.path.join(BASE, "tools", "runner", "conf")  # 运行版（唯一真源）
 CONF_FILES = ("actions.xml", "behaviors.xml")
 
-TOTAL_FRAMES = 95
-CORE_FRAMES = set(range(1, 34)) | {38, 39, 40, 41} | set(range(48, 80)) | {84, 85, 86, 87} | set(range(88, 96))  # 核心帧（含步态/坠落/跳跃/落地/晃腿/舔毛/爬墙/转头与被拎过渡补帧）
-PROPS_FRAMES = {43, 44, 45, 80, 81, 82, 83}  # make_props.py 合成帧（睡觉 Zzz 六相位循环、举牌）
+# actions.xml 实际引用的 66 帧（2026-11-16 丝滑补帧 99~111、移除仰肚皮的旧 4；道具帧 7 张由 make_props 生成）
+KEPT_FRAMES = (
+    1, 5, 6, 7, 8, 9, 11, 13, 15, 18, 19, 20, 21, 26, 30,
+    38, 39, 40, 41, 43, 44, 45, 48, 53, 56, 57, 60, 61, 62, 63,
+    64, 65, 66, 69, 70, 71, 72, 73, 77, 78, 79, 80, 81,
+    82, 83, 85, 86, 88, 90, 91, 95, 96, 98,
+    99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111,
+)
+PROPS_FRAMES = {43, 44, 45, 80, 81, 82, 83}  # make_props.py 合成帧（睡觉 Zzz、举牌）
 
-# 手术/切绳帧：img/ 里现存的是手术后的真源（shime2/3 步态手术、shime6~10 切除原图
-# 误画的头顶吊绳，2026-11-14），output/ 里没有这些改动，重跑默认保留不覆盖
-SURGERY_PRESERVE = {2, 3, 6, 7, 8, 9, 10}
-
-# 老 IE 彩蛋：目标帧 -> 复用源帧
-IE_EASTER_EGGS = {34: 1, 35: 2, 36: 3, 37: 22}
-# 额外槽位占位（繁殖等行为已禁用；43~45 让位给道具帧；38~41 已入 CORE）
-PLACEHOLDERS = {n: 1 for n in range(38, TOTAL_FRAMES + 1)
-                if n not in PROPS_FRAMES and n not in CORE_FRAMES}
+# 切绳手术帧：img/ 现存是切绳版（output/ 是带绳原图），重跑默认保留不覆盖
+SURGERY_PRESERVE = {6, 7, 8, 9}
 
 # 拼图参数：10 列、缩到 64px、小棋盘格
 SHEET_COLS, SHEET_CELL, SHEET_GAP, SHEET_BLOCK = 10, 64, 4, 8
@@ -66,31 +62,19 @@ def frame_path(directory, n):
 
 
 def build_frames(refresh_surgery=False):
-    """按映射把 46 帧全部落到 img/<角色名>/（手术帧默认保留现状）。"""
+    """按 KEPT_FRAMES 把图落到 img/<角色名>/（切绳帧默认保留现状）。"""
     os.makedirs(CHAR_DIR, exist_ok=True)
-    for n in CORE_FRAMES:
+    for n in KEPT_FRAMES:
         dst = frame_path(CHAR_DIR, n)
         if n in SURGERY_PRESERVE and os.path.isfile(dst) and not refresh_surgery:
-            log(f"shime{n}：保留 img 现存手术帧（--refresh-surgery 可从 output/ 刷新）")
+            log(f"shime{n}：保留 img 现存切绳帧（--refresh-surgery 可从 output/ 刷新）")
             continue
         shutil.copy2(frame_path(SRC, n), dst)
-    for n in PROPS_FRAMES:
-        shutil.copy2(frame_path(SRC, n), frame_path(CHAR_DIR, n))
-    for dst, src in IE_EASTER_EGGS.items():
-        # 源优先取本目录刚就位的帧：shime2/3 是手术帧（output/ 里是术前旧图，
-        # 走 SRC 会把 35/36 退回手术前的点头旧图），核心帧循环之后 CHAR_DIR 必有源帧
-        src_path = frame_path(CHAR_DIR, src)
-        if not os.path.isfile(src_path):
-            src_path = frame_path(SRC, src)
-        shutil.copy2(src_path, frame_path(CHAR_DIR, dst))
-    for dst, src in PLACEHOLDERS.items():
-        shutil.copy2(frame_path(SRC, src), frame_path(CHAR_DIR, dst))
 
 
 def verify_frames():
-    missing = [n for n in range(1, TOTAL_FRAMES + 1)
-               if not os.path.isfile(frame_path(CHAR_DIR, n))]
-    log(f"{TOTAL_FRAMES} 帧完整性：{'缺失 ' + str(missing) if missing else '齐全'}")
+    missing = [n for n in KEPT_FRAMES if not os.path.isfile(frame_path(CHAR_DIR, n))]
+    log(f"{len(KEPT_FRAMES)} 帧完整性：{'缺失 ' + str(missing) if missing else '齐全'}")
     return not missing
 
 
@@ -100,36 +84,36 @@ def md5(path):
 
 
 def deploy_to_runner():
-    """拷贝 46 帧到运行目录并逐文件 md5 校验（02:25 事故的固定动作）。
+    """拷贝 KEPT_FRAMES 到运行目录并逐文件 md5 校验（02:25 事故的固定动作）。
 
-    校验失败 / 运行目录缺失 = 部署未完成 → 退出码 1（静默成功会让调用方
-    把失败当成功，02:25 事故的同类风险）。
+    校验失败 / 运行目录缺失 = 部署未完成 → 退出码 1，静默成功会让调用方
+    把失败当成功（02:25 事故的同类风险）。
     """
     if not os.path.isdir(RUNNER_IMG_DIR):
         log(f"部署终止：运行目录不存在 {RUNNER_IMG_DIR}")
         raise SystemExit(1)
-    for n in range(1, TOTAL_FRAMES + 1):
+    for n in KEPT_FRAMES:
         shutil.copy2(frame_path(CHAR_DIR, n), frame_path(RUNNER_IMG_DIR, n))
-    mismatch = [n for n in range(1, TOTAL_FRAMES + 1)
+    mismatch = [n for n in KEPT_FRAMES
                 if md5(frame_path(CHAR_DIR, n)) != md5(frame_path(RUNNER_IMG_DIR, n))]
     if mismatch:
         log(f"部署校验失败，以下帧不一致：{mismatch}")
         raise SystemExit(1)
-    log(f"部署完成并校验一致：{TOTAL_FRAMES} 帧 -> {RUNNER_IMG_DIR}")
+    log(f"部署完成并校验一致：{len(KEPT_FRAMES)} 帧 -> {RUNNER_IMG_DIR}")
     log("若桌宠正在运行，重启桌宠（start_DesktopPet.bat）后生效")
 
 
-SHEET_PATH = os.path.join(BASE, "img", f"{CHAR_NAME}_sheet55.png")
+SHEET_PATH = os.path.join(BASE, "img", f"{CHAR_NAME}_sheet66.png")
 
 
 def build_sheet():
     images = [Image.open(frame_path(CHAR_DIR, n)).convert("RGBA")
-              for n in range(1, TOTAL_FRAMES + 1)]
+              for n in KEPT_FRAMES]
     sheet = checkerboard_sheet(images, cell=SHEET_CELL, cols=SHEET_COLS,
                                gap=SHEET_GAP, block=SHEET_BLOCK,
                                light=SHEET_LIGHT, dark=SHEET_DARK)
     sheet.save(SHEET_PATH)
-    log(f"{TOTAL_FRAMES} 帧拼图：{SHEET_PATH}")
+    log(f"{len(KEPT_FRAMES)} 帧拼图：{SHEET_PATH}")
 
 
 def check_conf_mirror():
@@ -155,7 +139,7 @@ def check_conf_mirror():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh-surgery", action="store_true",
-                    help="从 output/ 刷新 shime2/3（刷新后须按记忆文档重新手术）")
+                    help="从 output/ 刷新 shime6~9（带绳版，刷新后须重新切绳）")
     args = ap.parse_args()
     build_frames(refresh_surgery=args.refresh_surgery)
     if not verify_frames():

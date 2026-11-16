@@ -54,3 +54,14 @@ pose_prompts.md
 设计-自研桌宠动作系统v2.md
 素材需求总清单.md
 功能动作彩蛋总清单.md
+# ===== 运行/构建残留与再生预览(不入库)=====
+# 运行日志与锁文件(start_DesktopPet.bat 与本机运行产生)
+tools/runner/*.log
+tools/runner/*.log.lck
+*.log.lck
+# javac 产物(patched_src/*.java 编译得到)
+tools/runner/patched_src/*.class
+# 行为验证脚本截图目录(_check / _check_p0 等,每次运行重新生成)
+output/_check*/
+# 可确定性再生的拼图预览(与 output/sheet_final.png 同类)
+img/DesktopPet_sheet*.png

@@ -16,27 +16,29 @@
 
         <Action Name="Walk" Type="Move" BorderType="Floor">
             <Animation>
-                <Pose Image="/shime60.png" ImageAnchor="64,128" Velocity="-2,0" Duration="3"/>
-                <Pose Image="/shime61.png" ImageAnchor="64,128" Velocity="-2,0" Duration="3"/>
-                <Pose Image="/shime62.png" ImageAnchor="64,128" Velocity="-2,0" Duration="3"/>
-                <Pose Image="/shime63.png" ImageAnchor="64,128" Velocity="-2,0" Duration="3"/>
-                <Pose Image="/shime38.png" ImageAnchor="64,128" Velocity="-2,0" Duration="3"/>
-                <Pose Image="/shime39.png" ImageAnchor="64,128" Velocity="-2,0" Duration="3"/>
-                <Pose Image="/shime40.png" ImageAnchor="64,128" Velocity="-2,0" Duration="3"/>
-                <Pose Image="/shime41.png" ImageAnchor="64,128" Velocity="-2,0" Duration="3"/>
+                <!-- 分组序：38~41 后蹬/承重/抬腿/前摆，60~63 落地/承重/后蹬；交错序会让腿在前后位置横跳 -->
+                <Pose Image="/shime38.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
+                <Pose Image="/shime39.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
+                <Pose Image="/shime40.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
+                <Pose Image="/shime41.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
+                <Pose Image="/shime60.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
+                <Pose Image="/shime61.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
+                <Pose Image="/shime62.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
+                <Pose Image="/shime63.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
             </Animation>
         </Action>
 
         <Action Name="Dash" Type="Move" BorderType="Floor">
             <Animation>
-                <Pose Image="/shime60.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime61.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime62.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime63.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
+                <!-- 同 Walk 的分组序，冲刺速度更快 -->
                 <Pose Image="/shime38.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
                 <Pose Image="/shime39.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
                 <Pose Image="/shime40.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
                 <Pose Image="/shime41.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
+                <Pose Image="/shime60.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
+                <Pose Image="/shime61.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
+                <Pose Image="/shime62.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
+                <Pose Image="/shime63.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
             </Animation>
         </Action>
 
@@ -79,12 +81,6 @@
             </Animation>
         </Action>
 
-        <Action Name="SitWithLegsUp" Type="Stay" BorderType="Floor">
-            <Animation>
-                <Pose Image="/shime11.png" ImageAnchor="64,128" Velocity="0,0" Duration="250"/>
-            </Animation>
-        </Action>
-
         <Action Name="LickFurAnim" Type="Animate" BorderType="Floor">
             <Animation>
                 <Pose Image="/shime48.png" ImageAnchor="64,128" Velocity="0,0" Duration="6"/>
@@ -93,23 +89,6 @@
                 <Pose Image="/shime86.png" ImageAnchor="64,128" Velocity="0,0" Duration="6"/>
                 <Pose Image="/shime30.png" ImageAnchor="64,128" Velocity="0,0" Duration="6"/>
                 <Pose Image="/shime85.png" ImageAnchor="64,128" Velocity="0,0" Duration="6"/>
-            </Animation>
-        </Action>
-
-        <Action Name="SitWithLegsDown" Type="Stay" BorderType="Floor">
-            <Animation>
-                <Pose Image="/shime31.png" ImageAnchor="64,128" Velocity="0,0" Duration="250"/>
-            </Animation>
-        </Action>
-
-        <Action Name="SitAndDangleLegs" Type="Stay" BorderType="Floor">
-            <Animation>
-                <Pose Image="/shime31.png" ImageAnchor="64,128" Velocity="0,0" Duration="6"/>
-                <Pose Image="/shime33.png" ImageAnchor="69,128" Velocity="0,0" Duration="6"/>
-                <Pose Image="/shime84.png" ImageAnchor="73,128" Velocity="0,0" Duration="8"/>
-                <Pose Image="/shime33.png" ImageAnchor="69,128" Velocity="0,0" Duration="6"/>
-                <Pose Image="/shime31.png" ImageAnchor="64,128" Velocity="0,0" Duration="6"/>
-                <Pose Image="/shime11.png" ImageAnchor="64,128" Velocity="0,0" Duration="6"/>
             </Animation>
         </Action>
 
@@ -124,8 +103,10 @@
         <Action Name="Creep" Type="Move" BorderType="Floor">
             <Animation>
                 <Pose Image="/shime20.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5"/>
+                <Pose Image="/shime109.png" ImageAnchor="64,128" Velocity="-2,0" Duration="5"/>
                 <Pose Image="/shime53.png" ImageAnchor="65,128" Velocity="-2,0" Duration="5"/>
                 <Pose Image="/shime56.png" ImageAnchor="64,128" Velocity="-2,0" Duration="5"/>
+                <Pose Image="/shime110.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5"/>
                 <Pose Image="/shime57.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5"/>
             </Animation>
         </Action>
@@ -138,22 +119,17 @@
             </Animation>
         </Action>
 
-        <Action Name="Jumping" Type="Embedded" Class="com.group_finity.mascot.action.Jump"
-                VelocityParam="20">
-            <Animation>
-                <Pose Image="/shime67.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
-                <Pose Image="/shime22.png" ImageAnchor="64,128" Velocity="0,0" Duration="250"/>
-                <Pose Image="/shime68.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
-            </Animation>
-        </Action>
-
         <Action Name="Falling" Type="Embedded" Class="com.group_finity.mascot.action.Fall"
                 RegistanceX="0.05" RegistanceY="0.1" Gravity="2">
             <Animation>
+                <!-- 7 帧全头朝前：蜷身→半展→展开→收身→游→收腿→半展；移除仰肚皮的旧 4，避免循环里反复翻肚 -->
                 <Pose Image="/shime64.png" ImageAnchor="64,128" Velocity="0,0" Duration="20"/>
-                <Pose Image="/shime4.png" ImageAnchor="64,128" Velocity="0,0" Duration="30"/>
-                <Pose Image="/shime65.png" ImageAnchor="64,128" Velocity="0,0" Duration="30"/>
-                <Pose Image="/shime66.png" ImageAnchor="64,128" Velocity="0,0" Duration="20"/>
+                <Pose Image="/shime99.png" ImageAnchor="64,128" Velocity="0,0" Duration="16"/>
+                <Pose Image="/shime100.png" ImageAnchor="64,128" Velocity="0,0" Duration="18"/>
+                <Pose Image="/shime101.png" ImageAnchor="64,128" Velocity="0,0" Duration="16"/>
+                <Pose Image="/shime65.png" ImageAnchor="64,128" Velocity="0,0" Duration="22"/>
+                <Pose Image="/shime66.png" ImageAnchor="64,128" Velocity="0,0" Duration="16"/>
+                <Pose Image="/shime98.png" ImageAnchor="64,128" Velocity="0,0" Duration="16"/>
             </Animation>
         </Action>
 
@@ -161,6 +137,7 @@
             <Animation>
                 <Pose Image="/shime18.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime19.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime111.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime69.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
             </Animation>
@@ -169,7 +146,9 @@
         <Action Name="SitDownAnim" Type="Animate" BorderType="Floor">
             <Animation>
                 <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime102.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime70.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime103.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime11.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
             </Animation>
         </Action>
@@ -177,7 +156,9 @@
         <Action Name="StandUpAnim" Type="Animate" BorderType="Floor">
             <Animation>
                 <Pose Image="/shime11.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime104.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime71.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime105.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
             </Animation>
         </Action>
@@ -185,6 +166,9 @@
         <Action Name="LieDownAnim" Type="Animate" BorderType="Floor">
             <Animation>
                 <Pose Image="/shime11.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
+                <!-- 96 半蹲过渡，缓解坐(h86)直接到前俯(h40)的高度骤降 -->
+                <Pose Image="/shime96.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime106.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime72.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime21.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
             </Animation>
@@ -194,6 +178,8 @@
             <Animation>
                 <Pose Image="/shime21.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime73.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime107.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime108.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
             </Animation>
         </Action>
@@ -204,34 +190,37 @@
                 <Pose Image="/shime18.png" ImageAnchor="64,128" Velocity="-4,0" Duration="4"/>
                 <Pose Image="/shime20.png" ImageAnchor="64,128" Velocity="-2,0" Duration="4"/>
                 <Pose Image="/shime20.png" ImageAnchor="64,128" Velocity="0,0" Duration="10"/>
-                <Pose Image="/shime19.png" ImageAnchor="64,104" Velocity="-4,0" Duration="4"/>
+                <Pose Image="/shime19.png" ImageAnchor="64,128" Velocity="-4,0" Duration="4"/>
             </Animation>
         </Action>
 
         <!-- Dragging -->
 
         <Action Name="Pinched" Type="Embedded" Class="com.group_finity.mascot.action.Dragged">
+            <!-- 方案 A(2026-11-15)：拎着移动段七档统一静态 shime5，消除随鼠标位置硬切不同姿势造成的跳帧；
+                 拎住不动约 2.8 秒(70 tick)后由 Dragged Sequence 进入 Resisting 播挣扎。
+                 原摆动帧 92/93/94/97 退为备用(文件保留)，8/9 仍在 Resisting 引用 -->
             <Animation Condition="#{FootX &lt; mascot.environment.cursor.x-50}">
-                <Pose Image="/shime9.png" ImageAnchor="63,154" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime5.png" ImageAnchor="64,148" Velocity="0,0" Duration="4"/>
             </Animation>
             <Animation Condition="#{FootX &lt; mascot.environment.cursor.x-30}">
-                <Pose Image="/shime7.png" ImageAnchor="60,153" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime5.png" ImageAnchor="64,148" Velocity="0,0" Duration="4"/>
             </Animation>
             <Animation Condition="#{FootX &lt; mascot.environment.cursor.x-10}">
-                <Pose Image="/shime92.png" ImageAnchor="60,153" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime5.png" ImageAnchor="64,148" Velocity="0,0" Duration="4"/>
             </Animation>
             <Animation
                     Condition="#{FootX &gt;= mascot.environment.cursor.x-10 &amp;&amp; FootX &lt; mascot.environment.cursor.x+10}">
                 <Pose Image="/shime5.png" ImageAnchor="64,148" Velocity="0,0" Duration="4"/>
             </Animation>
             <Animation Condition="#{FootX &lt; mascot.environment.cursor.x+30}">
-                <Pose Image="/shime93.png" ImageAnchor="63,143" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime5.png" ImageAnchor="64,148" Velocity="0,0" Duration="4"/>
             </Animation>
             <Animation Condition="#{FootX &lt; mascot.environment.cursor.x+50}">
-                <Pose Image="/shime8.png" ImageAnchor="60,146" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime5.png" ImageAnchor="64,148" Velocity="0,0" Duration="4"/>
             </Animation>
             <Animation Condition="#{FootX &gt;= mascot.environment.cursor.x+50}">
-                <Pose Image="/shime94.png" ImageAnchor="64,148" Velocity="0,0" Duration="4"/>
+                <Pose Image="/shime5.png" ImageAnchor="64,148" Velocity="0,0" Duration="4"/>
             </Animation>
         </Action>
         <Action Name="Resisting" Type="Embedded" Class="com.group_finity.mascot.action.Regist">
@@ -372,18 +361,6 @@
                 <ActionReference Name="Falling" InitialVX="-5" InitialVY="${mascot.anchor.y &gt;= mascot.environment.workArea.top+134 ? -3 : 0}"/>
                 <ActionReference Name="Bouncing"/>
             </Action>
-            <Action Type="Sequence"
-                    Condition="${mascot.environment.activeIE.rightBorder.isOn(mascot.anchor)}">
-                <ActionReference Name="Offset" X="32"/>
-                <ActionReference Name="Falling"/>
-                <ActionReference Name="Bouncing"/>
-            </Action>
-            <Action Type="Sequence"
-                    Condition="${mascot.environment.activeIE.leftBorder.isOn(mascot.anchor)}">
-                <ActionReference Name="Offset" X="-32"/>
-                <ActionReference Name="Falling"/>
-                <ActionReference Name="Bouncing"/>
-            </Action>
             <Action Type="Sequence" Condition="${!mascot.environment.floor.isOn(mascot.anchor)}">
                 <ActionReference Name="Falling"/>
                 <ActionReference Name="Bouncing"/>
@@ -402,6 +379,12 @@
             <ActionReference Name="Stand" Duration="${500+Math.random()*1000}"/>
         </Action>
 
+        <!-- 趴姿起身：RiseFromLie(21→73→1) 过渡后再站立，避免趴→坐/站硬切 -->
+        <Action Name="GetUp" Type="Sequence" Loop="false">
+            <ActionReference Name="RiseFromLie"/>
+            <ActionReference Name="Stand" Duration="${500+Math.random()*1000}"/>
+        </Action>
+
         <Action Name="SitDown" Type="Sequence" Loop="false">
             <ActionReference Name="DropToFloorIfNeeded"/>
             <ActionReference Name="SitDownAnim"/>
@@ -414,20 +397,11 @@
             <ActionReference Name="Sprawl" Duration="${500+Math.random()*1000}"/>
         </Action>
 
-        <Action Name="SitWhileDanglingLegs" Type="Sequence" Loop="false">
-            <ActionReference Name="DropToFloorIfNeeded"/>
-            <ActionReference Name="SitWithLegsUp" Duration="6"/>
-            <ActionReference Name="SitWithLegsDown" Duration="${40+Math.random()*40}"/>
-            <ActionReference Name="SitAndDangleLegs" Duration="${400+Math.random()*100}"/>
-            <ActionReference Name="SitWithLegsDown" Duration="${30+Math.random()*30}"/>
-            <ActionReference Name="SitWithLegsUp" Duration="6"/>
-        </Action>
-
         <Action Name="FallFromWall" Type="Sequence" Loop="false">
             <ActionReference Name="Look"
-                             LookRight="${(mascot.environment.workArea.leftBorder.isOn(mascot.anchor) || mascot.anchor.x &lt; mascot.environment.workArea.left+64) ? true : ((mascot.environment.workArea.rightBorder.isOn(mascot.anchor) || mascot.anchor.x &gt; mascot.environment.workArea.right-64) ? false : (mascot.environment.activeIE.rightBorder.isOn(mascot.anchor) ? true : (mascot.environment.activeIE.leftBorder.isOn(mascot.anchor) ? false : !mascot.lookRight)))}"/>
+                             LookRight="${(mascot.environment.workArea.leftBorder.isOn(mascot.anchor) || mascot.anchor.x &lt; mascot.environment.workArea.left+64) ? true : ((mascot.environment.workArea.rightBorder.isOn(mascot.anchor) || mascot.anchor.x &gt; mascot.environment.workArea.right-64) ? false : !mascot.lookRight)}"/>
             <ActionReference Name="Offset"
-                             X="${(mascot.environment.workArea.leftBorder.isOn(mascot.anchor) || mascot.anchor.x &lt; mascot.environment.workArea.left+64) ? (mascot.environment.workArea.left+64 - mascot.anchor.x) : ((mascot.environment.workArea.rightBorder.isOn(mascot.anchor) || mascot.anchor.x &gt; mascot.environment.workArea.right-64) ? (mascot.environment.workArea.right-64 - mascot.anchor.x) : (mascot.environment.activeIE.leftBorder.isOn(mascot.anchor) ? (Math.max(mascot.environment.workArea.left+64, mascot.anchor.x-32) - mascot.anchor.x) : (mascot.environment.activeIE.rightBorder.isOn(mascot.anchor) ? (Math.min(mascot.environment.workArea.right-64, mascot.anchor.x+32) - mascot.anchor.x) : (mascot.lookRight ? 32 : -32))))}"/>
+                             X="${(mascot.environment.workArea.leftBorder.isOn(mascot.anchor) || mascot.anchor.x &lt; mascot.environment.workArea.left+64) ? (mascot.environment.workArea.left+64 - mascot.anchor.x) : ((mascot.environment.workArea.rightBorder.isOn(mascot.anchor) || mascot.anchor.x &gt; mascot.environment.workArea.right-64) ? (mascot.environment.workArea.right-64 - mascot.anchor.x) : (mascot.lookRight ? 32 : -32))}"/>
             <ActionReference Name="Falling" InitialVX="${mascot.lookRight ? 7 : -7}"
                              InitialVY="${mascot.anchor.y &gt;= mascot.environment.workArea.top+160 ? -6 : 0}"/>
             <ActionReference Name="Bouncing"/>
@@ -440,6 +414,13 @@
         </Action>
 
         <Action Name="WalkAlongWorkAreaFloor" Type="Sequence" Loop="false">
+            <ActionReference Name="Walk"
+                             TargetX="${mascot.environment.workArea.left+64+Math.random()*(mascot.environment.workArea.width-128)}"/>
+        </Action>
+
+        <!-- 坐姿逃逸专用：先站起再走，避免坐姿直接切走路帧 -->
+        <Action Name="StandUpAndWalkAlongFloor" Type="Sequence" Loop="false">
+            <ActionReference Name="StandUpAnim"/>
             <ActionReference Name="Walk"
                              TargetX="${mascot.environment.workArea.left+64+Math.random()*(mascot.environment.workArea.width-128)}"/>
         </Action>
@@ -467,7 +448,7 @@
         </Action>
 
         <Action Name="WalkLeftAndSit" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk" TargetX="${Math.min(mascot.environment.workArea.right-64, mascot.environment.workArea.left+100+Math.random()*300)}"/>
+            <ActionReference Name="Walk" TargetX="${Math.max(mascot.environment.workArea.left+64, Math.min(mascot.environment.workArea.right-64, Math.min(mascot.environment.workArea.left+100+Math.random()*300, mascot.anchor.x-40)))}"/>
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
             <ActionReference Name="Look" LookRight="true"/>
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
@@ -475,101 +456,11 @@
         </Action>
 
         <Action Name="WalkRightAndSit" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk" TargetX="${Math.max(mascot.environment.workArea.left+64, mascot.environment.workArea.right-100-Math.random()*300)}"/>
+            <ActionReference Name="Walk" TargetX="${Math.min(mascot.environment.workArea.right-64, Math.max(mascot.environment.workArea.left+64, Math.max(mascot.environment.workArea.right-100-Math.random()*300, mascot.anchor.x+40)))}"/>
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
             <ActionReference Name="Look" LookRight="false"/>
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
             <ActionReference Name="Sit" Duration="${500+Math.random()*1000}"/>
-        </Action>
-
-        <Action Name="WalkAlongIECeiling" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk"
-                             TargetX="${Math.max(mascot.environment.workArea.left+64, mascot.environment.activeIE.left+64)+Math.random()*Math.max(0, Math.min(mascot.environment.workArea.right-64, mascot.environment.activeIE.right-64)-Math.max(mascot.environment.workArea.left+64, mascot.environment.activeIE.left+64))}"/>
-        </Action>
-
-        <Action Name="CrawlAlongIECeiling" Type="Sequence" Loop="false">
-            <ActionReference Name="Creep"
-                             TargetX="${Math.max(mascot.environment.workArea.left+64, mascot.environment.activeIE.left+64)+Math.random()*Math.max(0, Math.min(mascot.environment.workArea.right-64, mascot.environment.activeIE.right-64)-Math.max(mascot.environment.workArea.left+64, mascot.environment.activeIE.left+64))}"/>
-        </Action>
-
-        <Action Name="SitOnTheLeftEdgeOfIE" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk"
-                             TargetX="${Math.max(mascot.environment.workArea.left+64, Math.min(mascot.environment.workArea.right-64, Math.min(mascot.environment.activeIE.right-64, mascot.environment.activeIE.left+64+Math.random()*260)))}"/>
-            <ActionReference Name="Stand" Duration="${100+Math.random()*100}"/>
-            <ActionReference Name="Sit" Duration="${500+Math.random()*1000}"/>
-        </Action>
-
-        <Action Name="SitOnTheRightEdgeOfIE" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk"
-                             TargetX="${Math.min(mascot.environment.workArea.right-64, Math.max(mascot.environment.workArea.left+64, Math.max(mascot.environment.activeIE.left+64, mascot.environment.activeIE.right-64-Math.random()*260)))}"/>
-            <ActionReference Name="Stand" Duration="${100+Math.random()*100}"/>
-            <ActionReference Name="Sit" Duration="${500+Math.random()*1000}"/>
-        </Action>
-
-        <Action Name="JumpFromLeftEdgeOfIE" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk"
-                             TargetX="${Math.max(mascot.environment.workArea.left+64, mascot.environment.activeIE.left+Math.random()*50)}"/>
-            <ActionReference Name="Stand" Duration="${50+Math.random()*50}"/>
-            <ActionReference Name="Falling" InitialVX="${-6-Math.random()*3}" InitialVY="${-14-Math.random()*4}"/>
-            <ActionReference Name="Bouncing"/>
-            <ActionReference Name="Walk" Condition="${mascot.anchor.x &lt; mascot.environment.workArea.left+64}"
-                             TargetX="#{mascot.environment.workArea.left+64}"/>
-        </Action>
-
-        <Action Name="JumpFromRightEdgeOfIE" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk"
-                             TargetX="${Math.min(mascot.environment.workArea.right-64, mascot.environment.activeIE.right-Math.random()*50)}"/>
-            <ActionReference Name="Stand" Duration="${50+Math.random()*50}"/>
-            <ActionReference Name="Falling" InitialVX="${6+Math.random()*3}" InitialVY="${-14-Math.random()*4}"/>
-            <ActionReference Name="Bouncing"/>
-            <ActionReference Name="Walk" Condition="${mascot.anchor.x &gt; mascot.environment.workArea.right-64}"
-                             TargetX="#{mascot.environment.workArea.right-64}"/>
-        </Action>
-
-        <Action Name="WalkLeftAlongIEAndSit" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk"
-                             TargetX="${Math.max(mascot.environment.workArea.left+64, Math.min(mascot.environment.workArea.right-64, Math.min(mascot.environment.activeIE.right-64, mascot.environment.activeIE.left+64+Math.random()*260)))}"/>
-            <ActionReference Name="Stand" Duration="${100+Math.random()*100}"/>
-            <ActionReference Name="Sit" Duration="${500+Math.random()*1000}"/>
-        </Action>
-
-        <Action Name="WalkRightAlongIEAndSit" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk"
-                             TargetX="${Math.min(mascot.environment.workArea.right-64, Math.max(mascot.environment.workArea.left+64, Math.max(mascot.environment.activeIE.left+64, mascot.environment.activeIE.right-64-Math.random()*260)))}"/>
-            <ActionReference Name="Stand" Duration="${100+Math.random()*100}"/>
-            <ActionReference Name="Sit" Duration="${500+Math.random()*1000}"/>
-        </Action>
-
-        <Action Name="WalkLeftAlongIEAndJump" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk"
-                             TargetX="${Math.max(mascot.environment.workArea.left+64, mascot.environment.activeIE.left+Math.random()*50)}"/>
-            <ActionReference Name="Falling" InitialVX="${-6-Math.random()*3}" InitialVY="${-14-Math.random()*4}"/>
-            <ActionReference Name="Bouncing"/>
-            <ActionReference Name="Walk" Condition="${mascot.anchor.x &lt; mascot.environment.workArea.left+64}"
-                             TargetX="#{mascot.environment.workArea.left+64}"/>
-        </Action>
-
-        <Action Name="WalkRightAlongIEAndJump" Type="Sequence" Loop="false">
-            <ActionReference Name="Walk"
-                             TargetX="${Math.min(mascot.environment.workArea.right-64, mascot.environment.activeIE.right-Math.random()*50)}"/>
-            <ActionReference Name="Falling" InitialVX="${6+Math.random()*3}" InitialVY="${-14-Math.random()*4}"/>
-            <ActionReference Name="Bouncing"/>
-            <ActionReference Name="Walk" Condition="${mascot.anchor.x &gt; mascot.environment.workArea.right-64}"
-                             TargetX="#{mascot.environment.workArea.right-64}"/>
-        </Action>
-
-        <Action Name="DashIeCeilingLeftEdgeFromJump" Type="Sequence" Loop="false">
-            <ActionReference Name="Dash"
-                             TargetX="${Math.max(mascot.environment.workArea.left+64, mascot.environment.activeIE.left+Math.random()*20+20)}"/>
-            <ActionReference Name="Falling" InitialVX="${-5-Math.random()*2}" InitialVY="${-20-Math.random()*5}"/>
-            <ActionReference Name="Bouncing"/>
-        </Action>
-
-        <Action Name="DashIeCeilingRightEdgeFromJump" Type="Sequence" Loop="false">
-            <ActionReference Name="Dash"
-                             TargetX="${Math.min(mascot.environment.workArea.right-64, mascot.environment.activeIE.right-Math.random()*20-20)}"/>
-            <ActionReference Name="Falling" InitialVX="${5+Math.random()*2}" InitialVY="${-20-Math.random()*5}"/>
-            <ActionReference Name="Bouncing"/>
         </Action>
 
         <Action Name="ChaseMouse" Type="Sequence" Loop="false">
@@ -592,37 +483,19 @@
                 <ActionReference Name="Falling" InitialVX="-5" InitialVY="${mascot.anchor.y &gt;= mascot.environment.workArea.top+134 ? -3 : 0}"/>
                 <ActionReference Name="Bouncing"/>
             </Action>
-            <Action Type="Sequence"
-                    Condition="${mascot.environment.activeIE.rightBorder.isOn(mascot.anchor)}">
-                <ActionReference Name="Offset" X="32"/>
-                <ActionReference Name="Falling"/>
-                <ActionReference Name="Bouncing"/>
-            </Action>
-            <Action Type="Sequence"
-                    Condition="${mascot.environment.activeIE.leftBorder.isOn(mascot.anchor)}">
-                <ActionReference Name="Offset" X="-32"/>
-                <ActionReference Name="Falling"/>
-                <ActionReference Name="Bouncing"/>
-            </Action>
-            <Action Type="Select">
-                <ActionReference Name="DashIeCeilingLeftEdgeFromJump"
-                                 Condition="${mascot.environment.activeIE.topBorder.isOn(mascot.anchor) &amp;&amp;
-                    mascot.anchor.x &lt; (mascot.environment.activeIE.left+mascot.environment.activeIE.right)/2}"/>
-                <ActionReference Name="DashIeCeilingRightEdgeFromJump"
-                                 Condition="${mascot.environment.activeIE.topBorder.isOn(mascot.anchor) &amp;&amp;
-                    mascot.anchor.x &gt;= (mascot.environment.activeIE.left+mascot.environment.activeIE.right)/2}"/>
-            </Action>
-            <ActionReference Name="Dash"
+            <ActionReference Name="Walk"
                              TargetX="${Math.max(mascot.environment.workArea.left+72, Math.min(mascot.environment.workArea.right-72, mascot.anchor.x+(mascot.environment.cursor.x-mascot.anchor.x)*Math.random()/2))}"/>
             <ActionReference Name="Tripping"
                              Condition="${Math.random() &lt; 0.05 &amp;&amp; mascot.anchor.x &gt; mascot.environment.workArea.left+160 &amp;&amp; mascot.anchor.x &lt; mascot.environment.workArea.right-160}"/>
-            <ActionReference Name="Dash"
+            <ActionReference Name="Walk"
                              TargetX="${Math.max(mascot.environment.workArea.left+72, Math.min(mascot.environment.workArea.right-72, mascot.anchor.x+(mascot.environment.cursor.x-mascot.anchor.x)*Math.random()))}"/>
             <ActionReference Name="Tripping"
                              Condition="${Math.random() &lt; 0.05 &amp;&amp; mascot.anchor.x &gt; mascot.environment.workArea.left+160 &amp;&amp; mascot.anchor.x &lt; mascot.environment.workArea.right-160}"/>
-            <ActionReference Name="Dash"
+            <ActionReference Name="Walk"
                              TargetX="${Math.max(mascot.environment.workArea.left+72, Math.min(mascot.environment.workArea.right-72, mascot.environment.cursor.x+(mascot.anchor.x &lt; mascot.environment.cursor.x ? -Math.min(mascot.environment.cursor.x-mascot.anchor.x, Math.random()*200) : Math.min(mascot.anchor.x-mascot.environment.cursor.x, Math.random()*200))))}"/>
             <ActionReference Name="Look" LookRight="${mascot.anchor.x &lt; mascot.environment.cursor.x}"/>
+            <!-- 追完由站姿过渡到坐姿，避免直接接 SitAndFaceMouse 坐姿硬切 -->
+            <ActionReference Name="SitDownAnim"/>
         </Action>
 
         <Action Name="SitAndFaceMouse" Type="Sequence" Loop="false">
@@ -649,6 +522,7 @@
         </Action>
         <Action Name="SitAndSpinHead" Type="Sequence" Loop="false">
             <ActionReference Name="DropToFloorIfNeeded"/>
+            <ActionReference Name="SitDownAnim"/>
             <ActionReference Name="SitAndSpinHeadAction"/>
         </Action>
 
@@ -665,12 +539,16 @@
         </Action>
         <Action Name="Sleep" Type="Sequence" Loop="false">
             <ActionReference Name="DropToFloorIfNeeded"/>
+            <!-- 先坐再趴，避免站姿直接切趴姿 -->
+            <ActionReference Name="SitDownAnim"/>
+            <ActionReference Name="LieDownAnim"/>
             <ActionReference Name="Sprawl" Duration="15"/>
             <ActionReference Name="SleepZzz" Duration="${500+Math.random()*700}"/>
             <ActionReference Name="Sprawl" Duration="10"/>
         </Action>
         <Action Name="LickFur" Type="Sequence" Loop="false">
             <ActionReference Name="DropToFloorIfNeeded"/>
+            <ActionReference Name="SitDownAnim"/>
             <ActionReference Name="Sit" Duration="8"/>
             <ActionReference Name="LickFurAnim" Duration="${50+Math.random()*40}"/>
             <ActionReference Name="Sit" Duration="12"/>
@@ -686,6 +564,7 @@
         </Action>
         <Action Name="PresentSign" Type="Sequence" Loop="false">
             <ActionReference Name="DropToFloorIfNeeded"/>
+            <ActionReference Name="SitDownAnim"/>
             <ActionReference Name="Sit" Duration="12"/>
             <ActionReference Name="ShowSign" Duration="${150+Math.random()*150}"/>
             <ActionReference Name="Sit" Duration="12"/>

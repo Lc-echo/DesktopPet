@@ -24,14 +24,14 @@ from PIL import Image, ImageDraw, ImageFont
 BASE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(BASE, "output")
 
-# 猫色板取色（全部已存在于 output 帧；2026-11-15 走路补帧重算后按新板实测更新）
-ZZZ_FILL = (252, 250, 244, 255)   # 白（猫胸白）
-ZZZ_EDGE = (40, 37, 37, 255)      # 深描边
+# 猫色板取色（全部已存在于 output 帧；2026-11-15 帧包精简到 51 源、重算色板后实测更新）
+ZZZ_FILL = (255, 255, 253, 255)   # 白（猫胸白；2026-11-16 删帧 4/112 重算色板后实测）
+ZZZ_EDGE = (43, 39, 38, 255)      # 深描边（同上，新板最深色）
 # 木牌道具色（固定常量，仅出现在 shime45）
 WOOD_DARK = (110, 68, 38, 255)
 WOOD_MID = (176, 118, 62, 255)
 WOOD_LIGHT = (214, 170, 110, 255)
-SIGN_TEXT = (252, 250, 244, 255)  # 牌面文字用猫板白
+SIGN_TEXT = (255, 255, 253, 255)  # 牌面文字用猫板白（同 ZZZ_FILL）
 
 FONT_PATH = r"C:\Windows\Fonts\msyh.ttc"
 

@@ -3,7 +3,7 @@
 **开发者:Lc-echo**
 
 像素桌宠(角色 DesktopPet,苏格兰折耳猫形象)项目,双轨并行:
-- **图包交付轨**(本文件主体):豆包生图 → 像素后处理 → 桌宠运行器运行(95 帧图包交付,当前 conf 引用 61 帧);
+- **图包交付轨**(本文件主体):豆包生图 → 像素后处理 → 桌宠运行器运行(actions.xml 实际引用 54 帧,帧包已精简到 54、无备用帧;2026-11-16 去跳跃由 57 帧收缩);
 - **自研运行器轨**:`pet/` 包(PyQt6,M3 特性轨,规范与铁律见 `交接卡-自研桌宠.md`,
   改 pet/ 后 `tests/run_all.py` 必须 27/27 全绿)。
 **本项目不是 git 仓库**——改坏没有版本回退,一切防呆靠下面的规则。
@@ -13,7 +13,7 @@
 ## 0. 每次改代码/改图/改配置之前
 
 1. 读 `.workbuddy/memory/` 最新两天的记忆文档(全部根因分析与踩坑记录,
-   当前为 2026-11-14.md 与 2026-11-15.md)和本文件。
+   当前为 2026-11-15.md 与 2026-11-16.md)和本文件。
 2. 改任何文件前先备份:`cp 文件 文件.backup_<说明>_<日期>`(项目既有惯例,
    如 `actions.xml.backup3_20261113`)。脚本重构成效的验证方式见 §5。
 3. 引擎行为拿不准时,**读引擎源码/实测**,不要猜。运行器内核为第三方开源桌宠引擎
@@ -23,10 +23,10 @@
 ## 1. 数据流与真源(读写路径,别搞反方向)
 
 ```
-sprites/*.png(豆包原图,74 张只进不出)
-   └─ postprocess.py → output/*.png(74 核心/原料帧,去底/统一缩放/锁 16 色板)
+sprites/<动作分类>/*.png(豆包原图 48 张:47 在用 + 47 合成原料,按动作分 10 个子目录)
+   └─ postprocess.py → output/*.png(55 帧:54 在用 + 47 原料,去底/统一缩放/锁 16 色板)
    └─ make_props.py  → output/shime43~45,80~83.png(7 张程序合成道具帧:6 相位睡觉 Zzz、举牌)
-        └─ fill_frames.py → img/DesktopPet/shime1~95.png(合成 95 帧 + 拼图)
+        └─ fill_frames.py → img/DesktopPet/shimeN.png(54 帧,编号不连续 + 拼图)
              └─ 自动部署 → tools/runner/img/DesktopPet/(运行目录)
                              + 校验根 conf/ 镜像 + 提醒重启 javaw
              └─ export_review_folders.py → review_actions/(按动作分目录+拼图+GIF,仅供人工审核)
@@ -36,12 +36,12 @@ sprites/*.png(豆包原图,74 张只进不出)
 |---|---|---|
 | `tools/runner/` | 运行器(**唯一真源**:conf 在这里改) | 行为配置只改这里 |
 | `conf/`(根) | 交付镜像 | **不要直接编辑**;用运行版覆盖,`fill_frames.py` 会自动校验一致性并打印同步命令,详见 `conf/README.md` |
-| `img/DesktopPet/` | 角色帧(交付形态,95 帧) | 由 `fill_frames.py` 生成;含手工手术帧(见 §3) |
-| `tools/runner/img/DesktopPet/` | 运行帧(95 帧) | 只能由部署写入,不要手改 |
+| `img/DesktopPet/` | 角色帧(交付形态,54 帧) | 由 `fill_frames.py` 生成;含 6~9 切绳手术帧(见 §3) |
+| `tools/runner/img/DesktopPet/` | 运行帧(54 帧) | 只能由部署写入,不要手改 |
 | `review_actions/` | 按动作分类审核视图 | 由 `export_review_folders.py` 从运行版 `actions.xml`+运行帧生成,仅供目检 |
-| `output/` | 后处理产物(81 张 PNG+拼图) | 由 `postprocess.py` 与 `make_props.py` 生成,可确定性复跑 |
-| `sprites/` | 原图(当前 74 张) | 只读;新批次直接放这里(原 sprites_v2/ 暂存区已于 2026-11-14 删除并统一为直投 sprites/) |
-| `*_backup_*`、`*.backup_*` | 历史备份 | 只读,不要清理/重命名(2026-11-14 用户拍板删除过全部旧备份;此规则适用于之后新积累的备份) |
+| `output/` | 后处理产物(55 张 PNG+拼图) | 由 `postprocess.py` 与 `make_props.py` 生成,可确定性复跑 |
+| `sprites/` | 原图(48 张,按动作分 10 个子目录) | 只读;新批次放入对应动作子目录(文件名 shimeN 全局唯一,postprocess 递归读取) |
+| `*_backup_*`、`*.backup_*` | 历史备份 | 只读,不要清理/重命名(2026-11-14、2026-11-15 用户两次拍板删除旧备份;此规则适用于之后新积累的备份) |
 
 ## 2. 脚本职责(改脚本前先看这里的边界)
 
@@ -49,29 +49,28 @@ sprites/*.png(豆包原图,74 张只进不出)
 |---|---|---|
 | `postprocess.py` | sprites→output:去白底、halo 收边、**统一缩放比**(以 shime1 站立高度为基准)、V_GAP 垂直对齐、全组统一 k-means 16 色板;`FRAME_SCALE` 仅对体型离群的新帧乘校正系数拉回基准高度带 | 别改回"每帧独立缩放/独立色板";别动已核定的 `V_GAP`;`FRAME_SCALE` 系数须按实测目标/当前高度填,别滥用 |
 | `make_props.py` | 程序合成道具帧:shime43/44/80~83(趴+Zzz 6 相位)、shime45(端坐+木牌,`--sign-text` 定制文案=加价项);确定性、猫像素零改动、Zzz 只用猫板色、牌子用 4 个独立道具色 | 别把牌子道具色混进 postprocess 的 k-means 池;别覆盖猫像素 |
-| `fill_frames.py` | output→img/DesktopPet 95 帧(**手术帧默认保留**,见 §3)、拼图、**自动部署+逐文件 md5 校验**、conf 镜像校验 | 别绕过它手拷帧(02:25 事故根源) |
+| `fill_frames.py` | output→img/DesktopPet 54 帧(**切绳帧默认保留**,见 §3)、拼图、**自动部署+逐文件 md5 校验**、conf 镜像校验 | 别绕过它手拷帧(02:25 事故根源) |
 | `export_review_folders.py` | 读取 `tools/runner/conf/actions.xml` 将 `tools/runner/img/DesktopPet/` 按动作分类导出到 `review_actions/`(附 `_拼图预览.png` 与 `_动图预览.gif`) | 别直接修改 `review_actions/` 里的图片副本 |
 | `sheet.py` | 共享棋盘拼图模块,多脚本共用 | 拼图参数改动会使旧拼图不可比 |
 | `tools/watch_climb.py` | 边缘/爬墙验证(DPI aware 窗口轮询) | |
 | `tools/verify_features.py` | 行为验证:轮询 javaw 窗口+截图+静止段归并 | tasklist 输出是 GBK,别用 text=True |
 | `start_DesktopPet.bat` | 便携 JDK 启动 javaw | GBK+CRLF 编码(见 2026-11-12 23:40) |
 
-新帧并入流程 = 原图放 `sprites/` → 跑 `postprocess.py` → 更新 `make_props.py`(若受色板漂移影响)/`fill_frames.py`
-的帧映射(TOTAL_FRAMES/CORE_FRAMES/PROPS_FRAMES/IE_EASTER_EGGS/PLACEHOLDERS)→ 跑 `fill_frames.py` → 跑 `export_review_folders.py` → 重启。
+新帧并入流程 = 原图放 `sprites/<动作分类>/` → 跑 `postprocess.py` → 更新 `make_props.py`(若受色板漂移影响)/`fill_frames.py`
+的 `KEPT_FRAMES`(及 `PROPS_FRAMES`/`SURGERY_PRESERVE`)→ 跑 `fill_frames.py` → 跑 `export_review_folders.py` → 重启。
 
 ## 3. 高危区:手术帧与重跑
 
-- `img/DesktopPet/shime2.png`、`shime3.png` 上做过**手工像素手术**(后腿抬脚、
-  抬头/低头对齐背线);`shime6~10`(被拎帧)于 2026-11-14 切除原图误画的
+- `img/DesktopPet/shime6~9`(被拎帧)于 2026-11-14 切除原图误画的
   **头顶吊绳**(用户说的"提起来抠图不干净"真凶,非抠图算法问题)。
-  这些改动只存在于 img/DesktopPet,`output/` 里没有。
-- **fill_frames.py 已内置手术帧保留模式**(`SURGERY_PRESERVE={2,3,6~10}`,2026-11-14):
-  重跑默认保留 img 现存手术/切绳帧不覆盖;只有 `--refresh-surgery` 才从 output/ 刷新,
-  刷新后**必须**按记忆文档 02:25/02:45 节重新手术、重新切绳。
-- 手术脚本化已评估、暂缓:像素 diff 反推的矩形边界(头背条 x40-45、填充带)有歧义,
-  脚本差几个像素就会悄悄改猫的样子,比保留模式更危险。若未来重新生成 2/3 再议。
-  (切绳属"删"不是"改形",已脚本化:行宽 ≤8 判绳、遇猫身即停;shime5 的疑似绳
-  实为头顶轮廓,勿切。当时的切绳备份已随 2026-11-14 品牌清洗轮删除。)
+  切绳改动只存在于 img/DesktopPet(及部署到运行目录),`output/` 里是带绳原图。
+  (旧的 shime2/3 手工手术帧已于 2026-11-15 随未引用帧一并删除。)
+- **fill_frames.py 已内置切绳帧保留模式**(`SURGERY_PRESERVE={6,7,8,9}`,2026-11-15 收缩):
+  重跑默认保留 img 现存切绳帧不覆盖;只有 `--refresh-surgery` 才从 output/ 带绳版刷新,
+  刷新后**必须**重新切绳。
+- 切绳属"删"不是"改形",已脚本化:行宽 ≤8 判绳、遇猫身即停;shime5 的疑似绳
+  实为头顶轮廓,勿切。(旧 shime2/3 的手工改形脚本化曾评估暂缓——像素 diff 反推
+  边界有歧义,差几个像素就会悄悄改猫;这两帧已删,不再适用。)
 - 手术铁律(手工手术时仍适用):平移贴片必须用 **alpha 蒙版粘贴**(只贴 alpha>32
   像素),直接 paste 会把腹部打洞;**向下平移绝不跑 walk-fill**(会把背景带填成毛)。
 - **引擎 jar 有补丁**(2026-11-14~11-15,源码在 `tools/runner/patched_src/`;
@@ -83,15 +82,15 @@ sprites/*.png(豆包原图,74 张只进不出)
   ③ `Dragged` / `Regist` —— 拖动与挣扎切帧时调用 `getMascot().clampDraggedToScreen()`,防止拖住猫向下扯出屏幕最底沿或触发出屏重刷。
   ④ `MascotEnvironment` —— 修正 `getFloor(boolean ignoreSeparator)`:`Fall.tick()` 的 `-80..0` 探地期间保持 `currentWorkArea`,避免在任务栏内(`workArea.bottom` 与 `screen.bottom` 之间)下落的猫被吸回任务栏上沿。
   **重编译方法**:`javac -encoding UTF-8 -cp "DesktopPet.jar;lib/*" patched_src/<文件>.java` 后用 python zipfile 替换 jar 内对应 `*.class` 条目,改前必须备份 jar。
-- 色板每次全量重算 → 新帧并入会让全组颜色轻微漂移,属设计行为,勿"修复"。
-  注意:保留模式下 shime2/3 不随全组重算漂移,色差属已知例外。
+- 色板每次全量重算 → 新帧并入或帧集合变化会让全组颜色轻微漂移,属设计行为,勿"修复"。
+  注意:保留模式下 6~9 切绳帧不随全组重算漂移,色差属已知例外。
 
 ## 4. 图与 conf 的耦合(单改一边必出事)
 
 - `postprocess.py` 的 `V_GAP` 与 `tools/runner/conf/actions.xml` 的
-  左右边界抓墙(`GrabWall`,锚点 `36,128`)/IE 顶边动作**几何绑定**。改其一必复核另一个。
+  左右边界抓墙(`GrabWall`,锚点 `36,128`)**几何绑定**。改其一必复核另一个。
 - **2026-11-15 行为口径**:已移除自主爬墙与爬天花板行为,仅保留被扔/坠落到屏幕左右边缘时触发 `GrabWall` 停驻后经 `FallFromWall` 自行跳回地面;同时允许猫在**任务栏上方**(`workArea.bottom`)与**任务栏内部**(`screen.bottom`)双层落地与行走。
-- **窗口 y<0 时整窗不渲染**(引擎缺陷):任何边界动作/IE 顶边必须保证窗口 top≥0。
+- **窗口 y<0 时整窗不渲染**(引擎缺陷):任何边界动作必须保证窗口 top≥0。
 - 改动作序列里的帧号**禁止整块字符串替换**(1→2 会把 `1,2,1,3` 变成
   `2,2,2,3`),要按 Pose 位置逐一替换。
 - 改 conf 后同步根镜像:`cp tools/runner/conf/{actions,behaviors}.xml conf/`
@@ -103,8 +102,8 @@ sprites/*.png(豆包原图,74 张只进不出)
   **纯重构的验收标准 = 重跑前后 output/ 全部文件 md5 逐字节一致**(含核心帧 + 拼图)。
 - `fill_frames.py` **不许在真实 img/DesktopPet 上试跑**。测试方法:临时目录里
   `import fill_frames as ff`,覆盖 `ff.CHAR_DIR / ff.RUNNER_IMG_DIR / ff.SHEET_PATH`,
-  并**预置现网 95 帧**(模拟真实重跑,手术帧保留分支只在目标帧已存在时触发)后再调
-  `ff.main()`,预期非道具帧与现网一致、道具帧切换正确、shime2/3/6~10 手术帧不变。
+  并**预置现网 54 帧**(模拟真实重跑,切绳帧保留分支只在目标帧已存在时触发)后再调
+  `ff.main()`,预期非道具帧与现网一致、道具帧切换正确、shime6~9 切绳帧不变。
 - 行为调频验证法:临时把新行为 Frequency 调到 300~600 → 重启 javaw →
   `python tools/verify_features.py 120 output/_check` 截图目检 → **改回正式频率**
   → 重启。正式频率见 behaviors.xml(现 Sleep 60/LickFur 40/PresentSign 30/ChaseMouse 15/FallFromWall 80)。
@@ -118,36 +117,48 @@ sprites/*.png(豆包原图,74 张只进不出)
 - 声称"修好了"之前必须有部署后证据(md5 校验通过 + 运行器里的图是新版 +
   重启 javaw 后实测)。02:25 事故正是"验证"了旧图。
 
-## 6. 帧号速查(95 帧,角色朝左,引擎自动镜像向右;当前 conf 引用 61 帧)
+## 6. 帧号速查(当前在用 54 帧,角色朝左,引擎自动镜像向右;编号不连续)
+
+> Walk/Dash 用分组序 `38→39→40→41→60→61→62→63`(交错穿插两套四拍会让腿横跳);
+> 坐姿逃逸走路走 StandUpAndWalkAlongFloor(先站起再走)。
+
+> ⚠ **本表为历史全量含义参考**：表中标注"未引用/备用/占位/IE 彩蛋/退出引用"的帧
+> （2/3/10/12/14/16/17/23~25/27~29/31~37/42/46/49~52/54/55/58/59/74~76/84/87/89/92~94/97 等）
+> 已于 2026-11-15 物理删除；22/67/68（跳跃帧）于 2026-11-16 随跳跃功能删除。
+> 当前实际存在的帧以 `fill_frames.py` 的 `KEPT_FRAMES`（54 帧）为准。
+> 下表保留是为了说明各编号原本的内容含义。
 
 | 帧 | 内容 | 帧 | 内容 |
 |---|---|---|---|
 | 1 | 站立(尺度基准) | 18/19 | 落地压扁/回弹 |
 | 2/3 | 旧走路两相(手术帧保留,未引用) | 20/21 | 潜行/趴 |
-| 4 | 坠落 | 22 | 跳跃 |
+| 4 | 坠落 | 22 | 跳跃(2026-11-16 已删) |
 | 5/6 | 被拎 | 23~25 | 原倒挂(顶部对齐,未引用) |
 | 7~10 | 被拎摆动(10 本轮退出引用) | 15~17、26~29 | 坐姿/站立转头(27/29 退出引用;15 复用为转头 30° 槽位) |
 | 11 | 端坐 | 30 | 舔毛 |
-| 12~14 | 扒墙(13 用于左右边界 GrabWall,锚点 36,128) | 31~33 | 坐姿晃腿 |
-| 34~37 | 老 IE 彩蛋(复用 1/2/3/22,未引用) | 38~41 | 四拍真猫步(入 Walk/Dash) |
+| 12~14 | 扒墙(13 用于左右边界 GrabWall,锚点 36,128) | 31~33 | 原晃腿帧(功能已删,备用未引用) |
+| 34~37 | 老 IE 彩蛋(2026-11-16 随 IE 系统删除) | 38~41 | 走路前四拍(2026-11-15 整套重画,入 Walk/Dash) |
 | 42 | 占位(复用 1) | 47 | 闭眼趴睡底图(合成原料) |
 | 43/44/80~83 | 睡觉 Zzz 6 相位循环(make_props 合成) | 45、46 | 45=举牌(make_props 合成,文案可定制)、46=占位(复用 1) |
 | 48~52 | 舔毛组(48 入 LickFurAnim,49~52 备用) | 53/54 | 爬行迈步相(53 入 Creep,54 备用) |
 | 55 | 爬墙收腿(未引用) | 56/57 | 爬行落地承重/蹬地推进(入 Creep) |
-| 58/59 | 爬墙上伸/上提(未引用) | 60~63 | 步态过渡相(与 38~41 组成八拍) |
-| 64~66 | 坠落多相(初坠/加速/收腿,gap16) | 67/68 | 起跳蹬地/腾空最高点(gap0/24) |
+| 58/59 | 爬墙上伸/上提(未引用) | 60~63 | 走路后四拍(与 38~41 组成八拍,同套重画) |
+| 64~66 | 坠落多相(初坠/加速/收腿,gap16) | 67/68 | 起跳蹬地/腾空最高点(2026-11-16 已删) |
 | 69 | 落地回弹直立过渡 | 70~73 | 坐下/站起/趴下/趴起过渡相 |
 | 74~76 | 爬行收腹/爬墙放爪/上墙起身(备用未引用) | 77~79 | 被拎绷直/前爪扒抓/后腿蹬踢(入 Resisting) |
-| 84 | 坐姿晃腿高抬爪(入 SitAndDangleLegs) | 85/86 | 舔毛高低微摆(入 LickFurAnim) |
+| 84 | 原晃腿高抬爪(功能已删,备用未引用) | 85/86 | 舔毛高低微摆(入 LickFurAnim) |
 | 87 | 爬墙右爪下拉过渡(未引用) | 88/90/91 | 坐姿转头 15/45/60°(入 SitAndSpinHeadAction,锚点 64,128);89 零引用 legacy |
-| 92~94 | 被拎钟摆左摆/右摆/大右摆(入 Pinched) | 95 | 悬垂→蜷身挣扎过渡(入 Resisting);完整分类视图见 `review_actions/README.md` |
+| 92~94 | 被拎钟摆左摆/右摆/大右摆(入 Pinched;93 锚点 63,137) | 95 | 悬垂→蜷身挣扎过渡(入 Resisting);完整分类视图见 `review_actions/README.md` |
+| 96 | 坐趴半蹲过渡(入 LieDownAnim,V_GAP0) | 97 | 被拎大左摆(入 Pinched 最左档,与 94 对称,V_GAP4) |
+| 98 | 长坠半展缓冲(入 Falling 末尾,V_GAP16) | | |
 
 ## 7. 文档索引
 
 - `README.md` — 项目门面(开发者 Lc-echo、快速开始、引擎来源声明)
 - `.workbuddy/memory/2026-11-13.md` — **最重要**:早期根因分析、修复记录、踩坑
 - `.workbuddy/memory/2026-11-14.md` — 功能包(睡觉/舔毛/举牌/追鼠标)、手术帧保留模式、代码质量优化轮
-- `.workbuddy/memory/2026-11-15.md` — 74~87 补帧、审核分目录解耦、去爬墙留抓边、拖动边界钳位与任务栏双栖适配
+- `.workbuddy/memory/2026-11-15.md` — 74~87 补帧、审核分目录解耦、去爬墙留抓边、拖动边界钳位、拎起静态化、去跑步、图片治理(分目录+删帧收缩到 57)
+- `.workbuddy/memory/2026-11-16.md` — 删除跳跃功能与整套 IE 窗口彩蛋(JumpAround/Jumping、IE 行为动作、22/67/68 三帧,57→54)
 - `.workbuddy/memory/MEMORY.md` / `2026-11-12.md` — 长期笔记(双轨状态+环境备忘) / 早期闭环跑通笔记
 - `review_actions/README.md` — 按动作分类人工审核目录索引(自动生成)
 - `task_plan.md` / `findings.md` / `progress.md` — 跨 Agent 共用工作台账（`planning-with-files`）

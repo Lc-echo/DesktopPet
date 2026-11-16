@@ -46,7 +46,8 @@ public class Regist extends ActionBase {
         if (getOffsetType().equals(getSchema().getString("Origin"))) {
             offsetX = getMascot().getImage().getCenter().x - offsetX;
         }
-        return Math.abs(getEnvironment().getCursor().getX() - getMascot().getAnchor().x + offsetX) < 5;
+        // 阈值放宽到 15：挣扎期间鼠标小幅移动不中断挣扎动作
+        return Math.abs(getEnvironment().getCursor().getX() - getMascot().getAnchor().x + offsetX) < 15;
     }
 
     @Override
