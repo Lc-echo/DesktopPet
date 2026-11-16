@@ -182,7 +182,8 @@ sprites/<动作分类>/*.png(豆包原图 60 张,按动作分 10 个子目录;**
 ## 8. 版本控制与仓库边界(2026-11-17 起)
 
 - 远程:`https://github.com/Lc-echo/DesktopPet`(origin),主分支 `main`。
-  **改动一律走分支再合**(`git checkout -b feat/xxx`),不要直接往 `main` 推。
+  **提交策略(用户 2026-11-17 明确要求)**:没有明确要求时,**一律提交到分支**,不要直接提交或推送 `main`;
+  只有用户明说"提交到 main"才允许进主分支。提交后把分支名和提交号报给用户,由用户决定合并。
 - **入仓**(clone 下来就能跑):`postprocess.py` / `make_props.py` / `fill_frames.py` / `export_review_folders.py` / `sheet.py`,
   `tools/`(除 `jdk25/` 的全部:脚本、`runner` 运行器与 jar、`patched_src/*.java`、`runner/conf`、`runner/img`、
   **`runner/runtime`(jlink 运行期 ~48MB,`app/DesktopPet.cfg` 的 `app.runtime` 指向它)**),
