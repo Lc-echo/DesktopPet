@@ -3,10 +3,13 @@
 **开发者:Lc-echo**
 
 像素桌宠(角色 DesktopPet,苏格兰折耳猫形象)项目,双轨并行:
-- **图包交付轨**(本文件主体):豆包生图 → 像素后处理 → 桌宠运行器运行(actions.xml 实际引用 54 帧,帧包已精简到 54、无备用帧;2026-11-16 去跳跃由 57 帧收缩);
+- **图包交付轨**(本文件主体):豆包生图 → 像素后处理 → 桌宠运行器运行(actions.xml 实际引用 66 帧,
+  帧包 66 帧全部在用、无备用帧;2026-11-16 去跳跃 57→54,2026-11-17 补帧回 66);
 - **自研运行器轨**:`pet/` 包(PyQt6,M3 特性轨,规范与铁律见 `交接卡-自研桌宠.md`,
   改 pet/ 后 `tests/run_all.py` 必须 27/27 全绿)。
-**本项目不是 git 仓库**——改坏没有版本回退,一切防呆靠下面的规则。
+**项目是 git 仓库**(`origin` = https://github.com/Lc-echo/DesktopPet,分支 `main`,
+当前基线 `d103cc5`),但**只有一部分物料入仓**:原图、便携 JDK、备份目录都不在仓库里,
+"改坏能不能回退"取决于改的是不是入仓文件,详见 §8「版本控制与仓库边界」。
 （2026-11-14 品牌清洗轮:角色内部名与软件名统一为 DesktopPet,原内部名 foldcat 已全部改名;
 引擎作者个人文件与历史备份已删除,项目对外干净交付,详见 progress.md 当轮记录。）
 
@@ -23,10 +26,10 @@
 ## 1. 数据流与真源(读写路径,别搞反方向)
 
 ```
-sprites/<动作分类>/*.png(豆包原图 48 张:47 在用 + 47 合成原料,按动作分 10 个子目录)
-   └─ postprocess.py → output/*.png(55 帧:54 在用 + 47 原料,去底/统一缩放/锁 16 色板)
+sprites/<动作分类>/*.png(豆包原图 60 张,按动作分 10 个子目录;**不入仓**)
+   └─ postprocess.py → output/*.png(67 张:66 个在用帧 + 1 张合成原料 shime47,去底/统一缩放/锁 16 色板)
    └─ make_props.py  → output/shime43~45,80~83.png(7 张程序合成道具帧:6 相位睡觉 Zzz、举牌)
-        └─ fill_frames.py → img/DesktopPet/shimeN.png(54 帧,编号不连续 + 拼图)
+        └─ fill_frames.py → img/DesktopPet/shimeN.png(66 帧,编号不连续 + 拼图)
              └─ 自动部署 → tools/runner/img/DesktopPet/(运行目录)
                              + 校验根 conf/ 镜像 + 提醒重启 javaw
              └─ export_review_folders.py → review_actions/(按动作分目录+拼图+GIF,仅供人工审核)
@@ -36,11 +39,11 @@ sprites/<动作分类>/*.png(豆包原图 48 张:47 在用 + 47 合成原料,按
 |---|---|---|
 | `tools/runner/` | 运行器(**唯一真源**:conf 在这里改) | 行为配置只改这里 |
 | `conf/`(根) | 交付镜像 | **不要直接编辑**;用运行版覆盖,`fill_frames.py` 会自动校验一致性并打印同步命令,详见 `conf/README.md` |
-| `img/DesktopPet/` | 角色帧(交付形态,54 帧) | 由 `fill_frames.py` 生成;含 6~9 切绳手术帧(见 §3) |
-| `tools/runner/img/DesktopPet/` | 运行帧(54 帧) | 只能由部署写入,不要手改 |
+| `img/DesktopPet/` | 角色帧(交付形态,66 帧) | 由 `fill_frames.py` 生成;含 6~9 切绳手术帧(见 §3) |
+| `tools/runner/img/DesktopPet/` | 运行帧(66 帧) | 只能由部署写入,不要手改 |
 | `review_actions/` | 按动作分类审核视图 | 由 `export_review_folders.py` 从运行版 `actions.xml`+运行帧生成,仅供目检 |
-| `output/` | 后处理产物(55 张 PNG+拼图) | 由 `postprocess.py` 与 `make_props.py` 生成,可确定性复跑 |
-| `sprites/` | 原图(48 张,按动作分 10 个子目录) | 只读;新批次放入对应动作子目录(文件名 shimeN 全局唯一,postprocess 递归读取) |
+| `output/` | 后处理产物(67 张帧 PNG+拼图) | 由 `postprocess.py` 与 `make_props.py` 生成,可确定性复跑 |
+| `sprites/` | 原图(60 张,按动作分 10 个子目录) | 只读;**不入仓**(见 §8);新批次放入对应动作子目录(文件名 shimeN 全局唯一,postprocess 递归读取) |
 | `*_backup_*`、`*.backup_*` | 历史备份 | 只读,不要清理/重命名(2026-11-14、2026-11-15 用户两次拍板删除旧备份;此规则适用于之后新积累的备份) |
 
 ## 2. 脚本职责(改脚本前先看这里的边界)
@@ -49,7 +52,7 @@ sprites/<动作分类>/*.png(豆包原图 48 张:47 在用 + 47 合成原料,按
 |---|---|---|
 | `postprocess.py` | sprites→output:去白底、halo 收边、**统一缩放比**(以 shime1 站立高度为基准)、V_GAP 垂直对齐、全组统一 k-means 16 色板;`FRAME_SCALE` 仅对体型离群的新帧乘校正系数拉回基准高度带 | 别改回"每帧独立缩放/独立色板";别动已核定的 `V_GAP`;`FRAME_SCALE` 系数须按实测目标/当前高度填,别滥用 |
 | `make_props.py` | 程序合成道具帧:shime43/44/80~83(趴+Zzz 6 相位)、shime45(端坐+木牌,`--sign-text` 定制文案=加价项);确定性、猫像素零改动、Zzz 只用猫板色、牌子用 4 个独立道具色 | 别把牌子道具色混进 postprocess 的 k-means 池;别覆盖猫像素 |
-| `fill_frames.py` | output→img/DesktopPet 54 帧(**切绳帧默认保留**,见 §3)、拼图、**自动部署+逐文件 md5 校验**、conf 镜像校验 | 别绕过它手拷帧(02:25 事故根源) |
+| `fill_frames.py` | output→img/DesktopPet 66 帧(**切绳帧默认保留**,见 §3)、拼图、**自动部署+逐文件 md5 校验**、conf 镜像校验 | 别绕过它手拷帧(02:25 事故根源) |
 | `export_review_folders.py` | 读取 `tools/runner/conf/actions.xml` 将 `tools/runner/img/DesktopPet/` 按动作分类导出到 `review_actions/`(附 `_拼图预览.png` 与 `_动图预览.gif`) | 别直接修改 `review_actions/` 里的图片副本 |
 | `sheet.py` | 共享棋盘拼图模块,多脚本共用 | 拼图参数改动会使旧拼图不可比 |
 | `tools/watch_climb.py` | 边缘/爬墙验证(DPI aware 窗口轮询) | |
@@ -102,7 +105,7 @@ sprites/<动作分类>/*.png(豆包原图 48 张:47 在用 + 47 合成原料,按
   **纯重构的验收标准 = 重跑前后 output/ 全部文件 md5 逐字节一致**(含核心帧 + 拼图)。
 - `fill_frames.py` **不许在真实 img/DesktopPet 上试跑**。测试方法:临时目录里
   `import fill_frames as ff`,覆盖 `ff.CHAR_DIR / ff.RUNNER_IMG_DIR / ff.SHEET_PATH`,
-  并**预置现网 54 帧**(模拟真实重跑,切绳帧保留分支只在目标帧已存在时触发)后再调
+  并**预置现网 66 帧**(模拟真实重跑,切绳帧保留分支只在目标帧已存在时触发)后再调
   `ff.main()`,预期非道具帧与现网一致、道具帧切换正确、shime6~9 切绳帧不变。
 - 行为调频验证法:临时把新行为 Frequency 调到 300~600 → 重启 javaw →
   `python tools/verify_features.py 120 output/_check` 截图目检 → **改回正式频率**
@@ -117,7 +120,7 @@ sprites/<动作分类>/*.png(豆包原图 48 张:47 在用 + 47 合成原料,按
 - 声称"修好了"之前必须有部署后证据(md5 校验通过 + 运行器里的图是新版 +
   重启 javaw 后实测)。02:25 事故正是"验证"了旧图。
 
-## 6. 帧号速查(当前在用 54 帧,角色朝左,引擎自动镜像向右;编号不连续)
+## 6. 帧号速查(当前在用 66 帧,角色朝左,引擎自动镜像向右;编号不连续)
 
 > Walk/Dash 用分组序 `38→39→40→41→60→61→62→63`(交错穿插两套四拍会让腿横跳);
 > 坐姿逃逸走路走 StandUpAndWalkAlongFloor(先站起再走)。
@@ -125,7 +128,8 @@ sprites/<动作分类>/*.png(豆包原图 48 张:47 在用 + 47 合成原料,按
 > ⚠ **本表为历史全量含义参考**：表中标注"未引用/备用/占位/IE 彩蛋/退出引用"的帧
 > （2/3/10/12/14/16/17/23~25/27~29/31~37/42/46/49~52/54/55/58/59/74~76/84/87/89/92~94/97 等）
 > 已于 2026-11-15 物理删除；22/67/68（跳跃帧）于 2026-11-16 随跳跃功能删除。
-> 当前实际存在的帧以 `fill_frames.py` 的 `KEPT_FRAMES`（54 帧）为准。
+> 2026-11-17 丝滑补帧存入 96/98~111（坐趴/坠地/潜行等新相位），现已**全部在用**，帧包 66 帧。
+> 当前实际存在的帧以 `fill_frames.py` 的 `KEPT_FRAMES`（66 帧）为准。
 > 下表保留是为了说明各编号原本的内容含义。
 
 | 帧 | 内容 | 帧 | 内容 |
@@ -170,3 +174,24 @@ sprites/<动作分类>/*.png(豆包原图 48 张:47 在用 + 47 合成原料,按
 - `素材需求总清单.md` — **全量图片需求与换猫清单**(46帧状态表/待补帧优先级/pet/轨五批~231张/槽位冲突注记/图标三件套/彩蛋池17帧/换猫checklist)
 - `功能动作彩蛋总清单.md` — **功能/动作/彩蛋/卡顿唯一汇总目录**(97动作+60行为全清单、彩蛋已接线5+候选池17、卡顿矩阵与素材需求映射、100 轮审核记录:R1~12综合+R13~58逐帧+R59~73 pet动作+R74~100专题)
 - `conf/README.md` — conf 镜像规则与交付注意
+- `引擎行为诊断.md` — 引擎(第三方 Java 轨)行为排查结论:转向链路、Move/Pose 取反、探地、任务栏分层落地,
+  代码层事实带反编译/实测依据(不入 §6 帧表,讲的是引擎而不是素材)
+- 绿色包验证报告与清理记录 — **不在仓库内**,在同级目录 `Desktop\DesktopPet_交付包\`
+  (`验证报告-绿色包可分发-20261117.md`、`清理记录-删除冗余文件-20261117.md`)
+
+## 8. 版本控制与仓库边界(2026-11-17 起)
+
+- 远程:`https://github.com/Lc-echo/DesktopPet`(origin),分支 `main`;当前基线 `d103cc5`(66 帧版本)。
+- **入仓**(clone 下来就有):`postprocess.py` / `make_props.py` / `fill_frames.py` / `export_review_folders.py` / `sheet.py`,
+  `tools/`(除 `jdk25/` 的全部:脚本、`runner` 运行器与 jar、`patched_src/*.java`、`runner/conf`、`runner/img`),
+  `conf/` 根镜像、`img/DesktopPet/`(66 帧)、`output/`(67 帧 + 拼图)、`review_actions/`,以及文档。
+- **不入仓**(`.gitignore` 已覆盖,只在本机;删了/换机就没了):
+  `tools/jdk25/`(便携 JDK ~290MB,`start_DesktopPet.bat` 依赖本机此目录)、
+  `sprites/`(豆包原图 60 张 ~68MB)、`动物素材图片/`、
+  `backup_*/` 与 `*.backup*`(备份惯例产物)、
+  `.workbuddy/` `.agents/` `.claude/` `.codebuddy/` `.zcode/`(AI 客户端目录与记忆文档)、
+  运行日志与 `*.log.lck`、`patched_src/*.class`、`output/_check*/`(行为验证截图)、`img/DesktopPet_sheet*.png`(拼图预览)。
+- **后果(重要)**:新克隆者**有帧、有代码,没有原图** → `postprocess.py` 因缺 `sprites/` 跑不了;
+  `start_DesktopPet.bat` 因缺 `tools/jdk25/` 起不来。要完整复现,得自带这两份物料(clone 后再从本机拷)。
+- 仓库能回退的只有**入仓文件**;`sprites/`、`jdk25/`、备份目录不在版本管理里,
+  §0 的"改前先备份"规则对它们仍然有效。提交前一律 `git status` 自查,别把备份/日志/截图提交上去。
