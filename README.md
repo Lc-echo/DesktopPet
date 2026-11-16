@@ -8,7 +8,7 @@
 
 | 轨道 | 启动方式 | 说明 |
 |---|---|---|
-| 图包轨（推荐） | 双击桌面 **DesktopPet** 快捷方式（或 `start_DesktopPet.bat`） | 便携版，无需安装 Java；已配像素猫窗图标 |
+| 图包轨（推荐） | 双击桌面 **DesktopPet** 快捷方式（或 `start_DesktopPet.bat`） | 便携版，无需安装 Java：克隆后即可直接运行（`tools/runner/runtime` 为仓库自带的 jlink 运行期）；已配像素猫窗图标 |
 | 自研运行器轨 | `python -m pet.main` | PyQt6 实现，回归测试 `python tests/run_all.py`（27 项） |
 
 退出/暂停：右键点击猫身菜单（无托盘图标设计）。

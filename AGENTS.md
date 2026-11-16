@@ -57,7 +57,7 @@ sprites/<动作分类>/*.png(豆包原图 60 张,按动作分 10 个子目录;**
 | `sheet.py` | 共享棋盘拼图模块,多脚本共用 | 拼图参数改动会使旧拼图不可比 |
 | `tools/watch_climb.py` | 边缘/爬墙验证(DPI aware 窗口轮询) | |
 | `tools/verify_features.py` | 行为验证:轮询 javaw 窗口+截图+静止段归并 | tasklist 输出是 GBK,别用 text=True |
-| `start_DesktopPet.bat` | 便携 JDK 启动 javaw | GBK+CRLF 编码(见 2026-11-12 23:40) |
+| `start_DesktopPet.bat` | 双击启动(内部调 `tools\runner\DesktopPet.exe`,运行期用仓库自带的 `tools\runner\runtime`) | GBK+CRLF 编码(见 2026-11-12 23:40) |
 
 新帧并入流程 = 原图放 `sprites/<动作分类>/` → 跑 `postprocess.py` → 更新 `make_props.py`(若受色板漂移影响)/`fill_frames.py`
 的 `KEPT_FRAMES`(及 `PROPS_FRAMES`/`SURGERY_PRESERVE`)→ 跑 `fill_frames.py` → 跑 `export_review_folders.py` → 重启。
@@ -181,17 +181,22 @@ sprites/<动作分类>/*.png(豆包原图 60 张,按动作分 10 个子目录;**
 
 ## 8. 版本控制与仓库边界(2026-11-17 起)
 
-- 远程:`https://github.com/Lc-echo/DesktopPet`(origin),分支 `main`;当前基线 `d103cc5`(66 帧版本)。
-- **入仓**(clone 下来就有):`postprocess.py` / `make_props.py` / `fill_frames.py` / `export_review_folders.py` / `sheet.py`,
-  `tools/`(除 `jdk25/` 的全部:脚本、`runner` 运行器与 jar、`patched_src/*.java`、`runner/conf`、`runner/img`),
+- 远程:`https://github.com/Lc-echo/DesktopPet`(origin),主分支 `main`。
+  **改动一律走分支再合**(`git checkout -b feat/xxx`),不要直接往 `main` 推。
+- **入仓**(clone 下来就能跑):`postprocess.py` / `make_props.py` / `fill_frames.py` / `export_review_folders.py` / `sheet.py`,
+  `tools/`(除 `jdk25/` 的全部:脚本、`runner` 运行器与 jar、`patched_src/*.java`、`runner/conf`、`runner/img`、
+  **`runner/runtime`(jlink 运行期 ~48MB,`app/DesktopPet.cfg` 的 `app.runtime` 指向它)**),
   `conf/` 根镜像、`img/DesktopPet/`(66 帧)、`output/`(67 帧 + 拼图)、`review_actions/`,以及文档。
 - **不入仓**(`.gitignore` 已覆盖,只在本机;删了/换机就没了):
-  `tools/jdk25/`(便携 JDK ~290MB,`start_DesktopPet.bat` 依赖本机此目录)、
+  `tools/jdk25/`(便携 JDK ~290MB,**只用于开发与重新打包**:jlink 裁 runtime、jpackage 出 exe;跑桌宠本身不需要它)、
   `sprites/`(豆包原图 60 张 ~68MB)、`动物素材图片/`、
   `backup_*/` 与 `*.backup*`(备份惯例产物)、
   `.workbuddy/` `.agents/` `.claude/` `.codebuddy/` `.zcode/`(AI 客户端目录与记忆文档)、
   运行日志与 `*.log.lck`、`patched_src/*.class`、`output/_check*/`(行为验证截图)、`img/DesktopPet_sheet*.png`(拼图预览)。
-- **后果(重要)**:新克隆者**有帧、有代码,没有原图** → `postprocess.py` 因缺 `sprites/` 跑不了;
-  `start_DesktopPet.bat` 因缺 `tools/jdk25/` 起不来。要完整复现,得自带这两份物料(clone 后再从本机拷)。
+- **克隆后的能力边界(重要)**:
+  - 能跑:双击 `start_DesktopPet.bat` 即可启动桌宠(自带 runtime,无需装 Java);改代码/改 conf/跑 `fill_frames.py`
+    `export_review_folders.py`、跑 `python -m pet.main` 都没问题。
+  - 不能:① `postprocess.py` 重跑(缺 `sprites/` 原图);② 重新打包(`build_package.ps1` 依赖 `tools/jdk25/` 的 jlink/jpackage)。
+    要完整重建得自备原图与 JDK 25,clone 后从作者本机拷这两份。
 - 仓库能回退的只有**入仓文件**;`sprites/`、`jdk25/`、备份目录不在版本管理里,
   §0 的"改前先备份"规则对它们仍然有效。提交前一律 `git status` 自查,别把备份/日志/截图提交上去。

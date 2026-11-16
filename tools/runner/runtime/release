@@ -1,0 +1,2 @@
+JAVA_VERSION="25.0.5"
+MODULES="java.base java.datatransfer java.xml java.prefs java.desktop java.logging java.scripting jdk.dynalink jdk.unsupported"
