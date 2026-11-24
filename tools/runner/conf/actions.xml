@@ -16,29 +16,21 @@
 
         <Action Name="Walk" Type="Move" BorderType="Floor">
             <Animation>
-                <!-- 分组序：38~41 后蹬/承重/抬腿/前摆，60~63 落地/承重/后蹬；交错序会让腿在前后位置横跳 -->
-                <Pose Image="/shime38.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
-                <Pose Image="/shime39.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
-                <Pose Image="/shime40.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
-                <Pose Image="/shime41.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
-                <Pose Image="/shime60.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
-                <Pose Image="/shime61.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
-                <Pose Image="/shime62.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
-                <Pose Image="/shime63.png" ImageAnchor="64,128" Velocity="-1,0" Duration="6"/>
+                <!-- 4 帧对角猫步循环（2026-11-19 重画，锁外白/内灰腿色；6t/帧 保持原 8 帧×3t=24t 周期，防滑步） -->
+                <Pose Image="/shime38.png" ImageAnchor="64,128" Velocity="-2,0" Duration="6"/>
+                <Pose Image="/shime39.png" ImageAnchor="64,128" Velocity="-2,0" Duration="6"/>
+                <Pose Image="/shime40.png" ImageAnchor="64,128" Velocity="-2,0" Duration="6"/>
+                <Pose Image="/shime41.png" ImageAnchor="64,128" Velocity="-2,0" Duration="6"/>
             </Animation>
         </Action>
 
         <Action Name="Dash" Type="Move" BorderType="Floor">
             <Animation>
-                <!-- 同 Walk 的分组序，冲刺速度更快 -->
-                <Pose Image="/shime38.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime39.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime40.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime41.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime60.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime61.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime62.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
-                <Pose Image="/shime63.png" ImageAnchor="64,128" Velocity="-8,0" Duration="2"/>
+                <!-- 同 Walk 的 4 帧对角步态，冲刺速度更快；4t/帧 保持原 8 帧×2t=16t 周期 -->
+                <Pose Image="/shime38.png" ImageAnchor="64,128" Velocity="-7,0" Duration="4"/>
+                <Pose Image="/shime39.png" ImageAnchor="64,128" Velocity="-7,0" Duration="4"/>
+                <Pose Image="/shime40.png" ImageAnchor="64,128" Velocity="-7,0" Duration="4"/>
+                <Pose Image="/shime41.png" ImageAnchor="64,128" Velocity="-7,0" Duration="4"/>
             </Animation>
         </Action>
 
@@ -104,7 +96,7 @@
             <Animation>
                 <Pose Image="/shime20.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5"/>
                 <Pose Image="/shime109.png" ImageAnchor="64,128" Velocity="-2,0" Duration="5"/>
-                <Pose Image="/shime53.png" ImageAnchor="65,128" Velocity="-2,0" Duration="5"/>
+                <Pose Image="/shime53.png" ImageAnchor="64,128" Velocity="-2,0" Duration="5"/>
                 <Pose Image="/shime56.png" ImageAnchor="64,128" Velocity="-2,0" Duration="5"/>
                 <Pose Image="/shime110.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5"/>
                 <Pose Image="/shime57.png" ImageAnchor="64,128" Velocity="-1,0" Duration="5"/>
@@ -122,12 +114,10 @@
         <Action Name="Falling" Type="Embedded" Class="com.group_finity.mascot.action.Fall"
                 RegistanceX="0.05" RegistanceY="0.1" Gravity="2">
             <Animation>
-                <!-- 7 帧全头朝前：蜷身→半展→展开→收身→游→收腿→半展；移除仰肚皮的旧 4，避免循环里反复翻肚 -->
-                <Pose Image="/shime64.png" ImageAnchor="64,128" Velocity="0,0" Duration="20"/>
+                <!-- 5 帧等比坠落循环（2026-11-19 移除过小帧 100/101 并重画 66） -->
+                <Pose Image="/shime64.png" ImageAnchor="64,128" Velocity="0,0" Duration="18"/>
                 <Pose Image="/shime99.png" ImageAnchor="64,128" Velocity="0,0" Duration="16"/>
-                <Pose Image="/shime100.png" ImageAnchor="64,128" Velocity="0,0" Duration="18"/>
-                <Pose Image="/shime101.png" ImageAnchor="64,128" Velocity="0,0" Duration="16"/>
-                <Pose Image="/shime65.png" ImageAnchor="64,128" Velocity="0,0" Duration="22"/>
+                <Pose Image="/shime65.png" ImageAnchor="64,128" Velocity="0,0" Duration="20"/>
                 <Pose Image="/shime66.png" ImageAnchor="64,128" Velocity="0,0" Duration="16"/>
                 <Pose Image="/shime98.png" ImageAnchor="64,128" Velocity="0,0" Duration="16"/>
             </Animation>
@@ -137,7 +127,6 @@
             <Animation>
                 <Pose Image="/shime18.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime19.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
-                <Pose Image="/shime111.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime69.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
             </Animation>
@@ -158,7 +147,6 @@
                 <Pose Image="/shime11.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime104.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime71.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
-                <Pose Image="/shime105.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime1.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
             </Animation>
         </Action>
@@ -169,7 +157,6 @@
                 <!-- 96 半蹲过渡，缓解坐(h86)直接到前俯(h40)的高度骤降 -->
                 <Pose Image="/shime96.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime106.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
-                <Pose Image="/shime72.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
                 <Pose Image="/shime21.png" ImageAnchor="64,128" Velocity="0,0" Duration="4"/>
             </Animation>
         </Action>
@@ -269,10 +256,16 @@
     <!-- Actual Behavior -->
     <ActionList>
         <!-- ALWAYS REQUIRED -->
+        <!-- 2026-11-17 启动加速：引擎把新猫出生锚点硬编码在 (-4000,-4000)，天降落体约 10 秒才入屏。
+             这里在入屏前先把锚点拉回屏幕顶边上方 130px，并随机横向落点（左右各留 64px 边距），
+             保留“从天而降”的出场效果，入屏时间从约 9.5s 压到 0.3s 内；平时触发 Fall 时锚点已在屏内，两个 Offset 均不生效。 -->
         <Action Name="Fall" Type="Sequence" Loop="false">
             <ActionReference Name="Offset"
+                             Condition="${mascot.anchor.y &lt; mascot.environment.screen.top}"
+                             Y="${mascot.environment.screen.top - 130 - mascot.anchor.y}"/>
+            <ActionReference Name="Offset"
                              Condition="${mascot.environment.screen.width &gt;= 200 &amp;&amp; mascot.anchor.y &lt; mascot.environment.screen.top &amp;&amp; mascot.anchor.x &lt; mascot.environment.screen.left+64}"
-                             X="${mascot.environment.screen.left+64 - mascot.anchor.x}"/>
+                             X="${mascot.environment.screen.left + 64 + Math.random() * (mascot.environment.screen.width - 192) - mascot.anchor.x}"/>
             <ActionReference Name="Offset"
                              Condition="${mascot.environment.screen.width &gt;= 200 &amp;&amp; mascot.anchor.y &lt; mascot.environment.screen.top &amp;&amp; mascot.anchor.x &gt; mascot.environment.screen.right-64}"
                              X="${mascot.environment.screen.right-64 - mascot.anchor.x}"/>
@@ -436,6 +429,7 @@
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
             <ActionReference Name="Look" LookRight="true"/>
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
+            <ActionReference Name="SitDownAnim"/>
             <ActionReference Name="Sit" Duration="${500+Math.random()*1000}"/>
         </Action>
 
@@ -444,6 +438,7 @@
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
             <ActionReference Name="Look" LookRight="false"/>
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
+            <ActionReference Name="SitDownAnim"/>
             <ActionReference Name="Sit" Duration="${500+Math.random()*1000}"/>
         </Action>
 
@@ -452,6 +447,7 @@
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
             <ActionReference Name="Look" LookRight="true"/>
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
+            <ActionReference Name="SitDownAnim"/>
             <ActionReference Name="Sit" Duration="${500+Math.random()*1000}"/>
         </Action>
 
@@ -460,6 +456,7 @@
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
             <ActionReference Name="Look" LookRight="false"/>
             <ActionReference Name="Stand" Duration="${20+Math.random()*20}"/>
+            <ActionReference Name="SitDownAnim"/>
             <ActionReference Name="Sit" Duration="${500+Math.random()*1000}"/>
         </Action>
 

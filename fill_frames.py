@@ -35,13 +35,13 @@ CONF_MIRROR_DIR = os.path.join(BASE, "conf")                    # 交付镜像�
 RUNNER_CONF_DIR = os.path.join(BASE, "tools", "runner", "conf")  # 运行版（唯一真源）
 CONF_FILES = ("actions.xml", "behaviors.xml")
 
-# actions.xml 实际引用的 66 帧（2026-11-16 丝滑补帧 99~111、移除仰肚皮的旧 4；道具帧 7 张由 make_props 生成）
+# actions.xml 实际引用的 57 帧（2026-11-19：走路收缩为 4 帧对角循环 38~41，旧 60~63 弃用归档；道具帧 7 张由 make_props 生成）
 KEPT_FRAMES = (
     1, 5, 6, 7, 8, 9, 11, 13, 15, 18, 19, 20, 21, 26, 30,
-    38, 39, 40, 41, 43, 44, 45, 48, 53, 56, 57, 60, 61, 62, 63,
-    64, 65, 66, 69, 70, 71, 72, 73, 77, 78, 79, 80, 81,
+    38, 39, 40, 41, 43, 44, 45, 48, 53, 56, 57,
+    64, 65, 66, 69, 70, 71, 73, 77, 78, 79, 80, 81,
     82, 83, 85, 86, 88, 90, 91, 95, 96, 98,
-    99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111,
+    99, 102, 103, 104, 106, 107, 108, 109, 110,
 )
 PROPS_FRAMES = {43, 44, 45, 80, 81, 82, 83}  # make_props.py 合成帧（睡觉 Zzz、举牌）
 
@@ -103,7 +103,7 @@ def deploy_to_runner():
     log("若桌宠正在运行，重启桌宠（start_DesktopPet.bat）后生效")
 
 
-SHEET_PATH = os.path.join(BASE, "img", f"{CHAR_NAME}_sheet66.png")
+SHEET_PATH = os.path.join(BASE, "img", f"{CHAR_NAME}_sheet{len(KEPT_FRAMES)}.png")
 
 
 def build_sheet():

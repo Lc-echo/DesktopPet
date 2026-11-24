@@ -58,18 +58,17 @@ V_GAP = {
     "shime27.png": 0, "shime28.png": 0, "shime29.png": 0,
     "shime26.png": 0, "shime30.png": 0,
     "shime31.png": 0, "shime32.png": 0, "shime33.png": 0,      # 坐姿晃腿 3 帧
-    "shime38.png": 0, "shime39.png": 0, "shime40.png": 0, "shime41.png": 0,  # 四拍真猫步（贴地）
-    "shime47.png": 0,                                          # 闭眼趴睡底图（make_props 合成原料，不进 46 帧包）
+    "shime38.png": 0, "shime39.png": 0, "shime40.png": 0, "shime41.png": 0,  # 走路 4 帧对角循环（贴地）
+    "shime47.png": 0,                                          # 闭眼趴睡底图（make_props 合成原料）
     "shime48.png": 0, "shime49.png": 0, "shime50.png": 0,      # 舔毛组（坐姿）
     "shime51.png": 0, "shime52.png": 0,
     "shime53.png": 0, "shime54.png": 0,                        # 爬行迈步相（贴地）
     "shime56.png": 0, "shime57.png": 0,                        # 爬行落地承重/蹬地推进（贴地）
     "shime55.png": 15,                                         # 扒墙收腿相（同 12/13/14）
     "shime58.png": 15, "shime59.png": 15,                      # 爬墙对侧爪上伸/身体上提（同 12/13/14）
-    "shime60.png": 0, "shime61.png": 0, "shime62.png": 0, "shime63.png": 0,  # 步态过渡相（贴地）
     "shime64.png": 16, "shime65.png": 16, "shime66.png": 16,   # 坠落多相（悬空，同 4）
     "shime69.png": 0,                                          # 回弹直立过渡（贴地）
-    "shime70.png": 0, "shime71.png": 0, "shime72.png": 0, "shime73.png": 0,  # 站坐趴过渡相（贴地）
+    "shime70.png": 0, "shime71.png": 0, "shime73.png": 0,      # 站坐趴过渡相（贴地；72 已删）
     "shime74.png": 0,                                          # 爬行收腹待机（贴地）
     "shime75.png": 15,                                         # 爬墙下降放爪（同 12/13/14）
     "shime76.png": 0,                                          # 上墙起身过渡（后脚贴地）
@@ -83,21 +82,41 @@ V_GAP = {
     "shime96.png": 0,                                         # 坐→趴半蹲过渡（贴地）
     "shime97.png": 4,                                         # 被拎大左摆（同 92/94，悬空）
     "shime98.png": 16,                                        # 长坠半展缓冲（同 64/66，悬空）
-    # 2026-11-16 丝滑补帧 99~111（多参考相邻帧生成的中间相位）
-    "shime99.png": 16, "shime100.png": 16, "shime101.png": 16,  # 坠落：半展/展开/收回（悬空，同 4）
+    # 丝滑补帧（100/101/105/111 已于 2026-11-19 清理删帧）
+    "shime99.png": 16,                                         # 坠落：半展（悬空）
     "shime102.png": 0, "shime103.png": 0,                      # 坐下：微屈/深蹲（贴地）
-    "shime104.png": 0, "shime105.png": 0,                      # 站起：蓄力/半直（贴地）
-    "shime106.png": 0,                                          # 趴下前伸（贴地）
+    "shime104.png": 0,                                         # 站起：蓄力（贴地）
+    "shime106.png": 0,                                         # 趴下前伸（贴地）
     "shime107.png": 0, "shime108.png": 0,                      # 趴起：半蹲/半站（贴地）
     "shime109.png": 0, "shime110.png": 0,                      # 爬行：前伸/蹬收（贴地）
-    "shime111.png": 0,                                          # 落地半蹲（贴地）
 }
 
-# 离群帧体型校正系数：个别新帧原图占比偏大，统一缩放后高出坐姿基准带（85~92px），
-# 仅对这些帧乘系数拉回基准带；其余帧仍走全局统一缩放比，不做逐帧独立缩放。
-# 系数 = 目标坐姿高度 / 当前输出高度（实测后填入）。
+# 离群帧体型校正系数：个别原图构图倍率偏大/偏小（或触发 128px 边界夹紧失真），
+# 乘系数拉回 shime1/11/21 基准头身比，避免动作序列中忽大忽小。
 FRAME_SCALE = {
     "shime91.png": 0.861,   # 108→93（60°，对齐 shime26）
+    "shime64.png": 1.06,    # 坠落蜷身略放大对齐 99/65
+    "shime99.png": 0.97,    # 坠落半展对齐 64/65
+    "shime66.png": 0.97,    # 坠落收腿重画帧对齐 65/98
+    "shime98.png": 0.98,    # 坠落缓冲对齐 65
+    "shime18.png": 0.96,    # 落地压扁消除 130→128 clamp
+    "shime19.png": 1.07,    # 落地回弹拉回基准头身比
+    "shime102.png": 0.96,   # 坐下微屈对齐 1/103
+    "shime70.png": 1.16,    # 坐下蹲姿修补 25% 缩水
+    "shime103.png": 1.03,   # 坐下深蹲对齐 11
+    "shime104.png": 0.92,   # 站起蓄力消除 133→128 clamp
+    "shime96.png": 0.98,    # 坐→趴过渡微调
+    "shime106.png": 0.88,   # 趴下前伸消除 136→128 clamp 并对齐 21
+    "shime73.png": 1.10,    # 趴起撑身修补缩水
+    "shime108.png": 0.98,   # 趴起半站对齐 1
+    "shime109.png": 0.88,   # 爬行前伸消除 132→128 clamp 并对齐爬行组
+    "shime110.png": 1.04,   # 爬行蹬收对齐爬行组
+    "shime7.png": 0.97,     # 被拎摆动消除 131→128 clamp
+    "shime77.png": 0.97,    # 被拎绷直对齐 5
+    "shime78.png": 0.89,    # 挣扎扒抓修补体格偏壮
+    "shime79.png": 0.89,    # 挣扎蹬踢修补体格偏壮
+    "shime95.png": 0.96,    # 悬垂过渡对齐 5
+    "shime40.png": 1.10,    # 走路灰前迈步相原图偏扁偏小，放大对齐 38 头身比
 }
 
 
@@ -189,7 +208,7 @@ def compute_global_scale(frames):
     return scale
 
 
-def crop_and_scale(rgba_arr, bg, scale, gap=0):
+def crop_and_scale(rgba_arr, bg, scale, gap=0, name=""):
     """裁剪前景 bbox，用「统一 scale」缩放，按 gap 垂直对齐到 128 画布。"""
     im = Image.fromarray(rgba_arr, "RGBA")
     fg = ~bg
@@ -201,7 +220,9 @@ def crop_and_scale(rgba_arr, bg, scale, gap=0):
     crop = im.crop(box)
     w, h = crop.size
     nw, nh = max(1, round(w * scale)), max(1, round(h * scale))
-    # 极端宽/高帧（如压扁帧）若超界，等比缩回画布内，仍保持对齐
+    # 极端宽/高帧若超界，显式告警后等比缩回画布内，避免静默改变相对体格
+    if nw > CANVAS or nh > CANVAS:
+        log(f"警告：{name or 'frame'} 缩放后 {nw}x{nh} 超出 {CANVAS}px 将被等比夹紧（建议校准 FRAME_SCALE）")
     if nw > CANVAS:
         nh = max(1, round(nh * CANVAS / nw))
         nw = CANVAS
@@ -237,12 +258,15 @@ def align_frames(frames, scale):
                 f"若为悬挂/悬空类帧请先在 V_GAP 登记后再出图")
             gap = 0
         eff_scale = scale * FRAME_SCALE.get(frame.name, 1.0)
-        out_im, box = crop_and_scale(frame.rgba, frame.bg, eff_scale, gap=gap)
+        out_im, box = crop_and_scale(frame.rgba, frame.bg, eff_scale, gap=gap, name=frame.name)
         arr = np.array(out_im)
         fg = _fg_mask(arr)
         n_fg = int(fg.sum())
+        ys, xs = np.where(fg)
+        ow = int(xs.max() - xs.min() + 1) if n_fg else 0
+        oh = int(ys.max() - ys.min() + 1) if n_fg else 0
         n_colors = len(np.unique(arr[fg][:, :3], axis=0)) if n_fg else 0
-        log(f"{frame.name}: bbox={box} 前景像素={n_fg} 前景色数={n_colors}")
+        log(f"{frame.name}: bbox={box} 输出={ow}x{oh} 前景像素={n_fg} 前景色数={n_colors}")
         aligned.append((frame.name, arr))
     return aligned
 
