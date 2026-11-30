@@ -16,6 +16,7 @@
     手术只存在于 img/DesktopPet，重跑管线不会恢复它们。
 """
 import os
+import re
 from typing import NamedTuple
 
 import numpy as np
@@ -171,16 +172,20 @@ def erode_halo(bg, rgb_arr):
 
 
 def collect_source_files():
-    """递归收集 sprites（含动作分类子目录）下所有 PNG，返回 文件名 -> 完整路径。
-
-    文件名 shimeN.png 全局唯一，V_GAP/FRAME_SCALE 仍以文件名为键；递归后按
-    文件名排序处理，保证与平铺时代同样的确定性。
-    """
+    """读取动作子目录的源图，以 shimeN.png 为唯一键供后处理使用。"""
     path_map = {}
     for root, _dirs, names in os.walk(SRC):
         for name in names:
-            if name.lower().endswith(".png"):
-                path_map[name] = os.path.join(root, name)
+            if not name.lower().endswith(".png"):
+                continue
+            path = os.path.join(root, name)
+            match = re.fullmatch(r"(?:[0-9]{2,}_)?(shime[0-9]+\.png)", name, re.IGNORECASE)
+            if match is None:
+                raise ValueError(f"原图文件名应为 NN_shimeN.png 或 shimeN.png：{path}")
+            frame_name = match[1].lower()
+            if frame_name in path_map:
+                raise ValueError(f"原图帧号重复 {frame_name}：{path_map[frame_name]} 和 {path}")
+            path_map[frame_name] = path
     return path_map
 
 

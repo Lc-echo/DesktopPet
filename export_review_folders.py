@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-按动作分文件夹导出人工审核视图（review_actions/）：
-  - 以 tools/runner/conf/actions.xml 为唯一真源解析各动作实际引用的帧序；
-  - 将 tools/runner/img/DesktopPet/shime*.png 按动作分类复制到 review_actions/<动作目录>/；
-  - 为每个多帧动作自动生成 3 倍缩放棋盘底对比拼图（_拼图预览.png）与 1:1 实速动图（_动图预览.gif）；
-  - 未被 actions.xml 引用的旧帧/占位帧单独归入 99_未引用或备用帧_Unused/。
-
-说明：运行器仍要求扁平 shimeN.png（按 actions.xml 引用按需加载，当前 54 帧、
-编号不连续），本脚本在不破坏运行接口的前提下，把人工审核视图按动作完全解耦。
-"""
+"""按运行版 actions.xml 生成每个动作的审核帧、拼图和动图。"""
 import os
 import shutil
 import xml.etree.ElementTree as ET
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from PIL import Image, ImageDraw
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -21,23 +15,30 @@ RUNNER_IMG_DIR = os.path.join(BASE, "tools", "runner", "img", "DesktopPet")
 REVIEW_DIR = os.path.join(BASE, "review_actions")
 NS = {"m": "http://www.group-finity.com/Mascot"}
 
-# 动作名 → 人工审核子文件夹
-CATEGORIES = [
-    ("01_站立_Stand", ["Stand"]),
-    ("02_走路与冲刺_Walk_Dash", ["Walk", "Dash"]),
-    ("03_爬行_Creep", ["Creep"]),
-    ("04_坠落落地_Fall_Bounce", ["Falling", "Bouncing", "Tripping"]),
-    ("05_坐姿与转头_Sit_Spin", [
-        "Sit", "SitAndLookUp", "SitAndLookAtMouse", "SitAndSpinHeadAction",
-        "SitDownAnim", "StandUpAnim",
-    ]),
-    ("06_趴卧与起身_Sprawl_Lie", ["Sprawl", "LieDownAnim", "RiseFromLie"]),
-    ("07_睡觉Zzz_Sleep", ["SleepZzz"]),
-    ("08_舔毛_LickFur", ["LickFurAnim"]),
-    ("09_举牌互动_PresentSign", ["ShowSign"]),
-    ("10_被拎起与挣扎_Pinched_Resisting", ["Pinched", "Resisting"]),
-    ("11_左右边界抓墙_GrabWall", ["GrabWall"]),
-]
+ACTION_FOLDERS = {
+    "Stand": "站立",
+    "Walk": "走路",
+    "Dash": "冲刺",
+    "Sit": "端坐",
+    "SitAndLookUp": "端坐仰头",
+    "SitAndLookAtMouse": "端坐看鼠标",
+    "SitAndSpinHeadAction": "端坐转头",
+    "LickFurAnim": "舔毛",
+    "Sprawl": "趴卧",
+    "Creep": "爬行",
+    "GrabWall": "抓墙",
+    "Falling": "坠落",
+    "Bouncing": "落地回弹",
+    "SitDownAnim": "坐下",
+    "StandUpAnim": "坐姿起身",
+    "LieDownAnim": "趴下",
+    "RiseFromLie": "趴姿起身",
+    "Tripping": "绊倒",
+    "Pinched": "被拎",
+    "Resisting": "挣扎",
+    "SleepZzz": "睡觉",
+    "ShowSign": "举牌",
+}
 
 
 def parse_actions():
@@ -94,90 +95,91 @@ def make_gif(poses, out_path):
         frames[0].save(out_path, save_all=True, append_images=frames[1:], duration=durations, loop=0)
 
 
-def main():
-    action_poses = parse_actions()
-    if os.path.isdir(REVIEW_DIR):
-        shutil.rmtree(REVIEW_DIR)
-    os.makedirs(REVIEW_DIR, exist_ok=True)
-
+def export_actions(review_dir, action_poses):
     used_imgs = set()
     summary_lines = [
         "# DesktopPet 按动作分类人工审核目录",
         "",
-        "本目录由 `export_review_folders.py` 从 `tools/runner/conf/actions.xml` + `tools/runner/img/DesktopPet/` 自动生成，仅供按动作分组审核。",
+        "本目录由 `export_review_folders.py` 按运行版 `actions.xml` 和运行帧生成。每个动作独占一个文件夹。帧名前缀是该帧在动作配置中首次出现的位次。完整帧序保留重复项。",
         "",
-        "> ⚠ **修改源提示**：审核发现问题后，请改原图真源 `sprites/<动作分类>/shimeN.png`（再跑 `postprocess.py → make_props.py → fill_frames.py → export_review_folders.py`），不要直接改本目录里的副本。",
+        "按文件名中的 `shimeN` 找到 `sprites/<动作>/` 对应原图，再运行 `postprocess.py → make_props.py → fill_frames.py → export_review_folders.py` 更新审核图。",
         "",
-        "| 审核文件夹 | 包含动作 | 帧序列 |",
+        "| 审核文件夹 | 配置动作 | 完整帧序 |",
         "|---|---|---|",
     ]
 
-    for folder, act_names in CATEGORIES:
-        fdir = os.path.join(REVIEW_DIR, folder)
-        os.makedirs(fdir, exist_ok=True)
+    for action, poses in action_poses.items():
+        folder = ACTION_FOLDERS.get(action, action)
+        if Path(folder).name != folder or folder in {".", ".."}:
+            raise ValueError(f"动作名无法用作审核目录：{action}")
+        directory = review_dir / folder
+        directory.mkdir()
         sheet_items = []
-        folder_desc = []
-        gif_source = None
-
-        for act in act_names:
-            poses = action_poses.get(act, [])
-            if not poses:
+        exported = set()
+        for index, (image_name, duration, _, _) in enumerate(poses, 1):
+            if image_name in exported:
                 continue
-            folder_desc.append(f"{act}({len(poses)}拍)")
-            if gif_source is None and len(poses) >= 2:
-                gif_source = (act, poses)
-            # Deduplicate identical consecutive/repeated names in file copy while preserving order
-            for idx, (img_name, dur, anchor, vel) in enumerate(poses, 1):
-                used_imgs.add(img_name)
-                src = os.path.join(RUNNER_IMG_DIR, img_name)
-                dst_name = f"{act}_{idx:02d}_{img_name}"
-                dst = os.path.join(fdir, dst_name)
-                shutil.copy2(src, dst)
-                sheet_items.append((f"{act} #{idx}: {img_name} ({dur}t)", dst))
+            exported.add(image_name)
+            destination = directory / f"{index:02d}_{Path(image_name).name}"
+            shutil.copy2(Path(RUNNER_IMG_DIR) / image_name, destination)
+            sheet_items.append((f"#{index}: {image_name} ({duration}t)", destination))
 
-            if len(poses) >= 2:
-                make_gif(poses, os.path.join(fdir, f"_{act}_动图预览.gif"))
+        used_imgs.update(exported)
+        make_contact_sheet(sheet_items).save(directory / "_拼图预览.png")
+        make_gif(poses, directory / "_动图预览.gif")
+        sequence = " → ".join(Path(image_name).stem for image_name, *_ in poses)
+        summary_lines.append(f"| [{folder}/]({folder}/) | `{action}` | {sequence} |")
 
-        if sheet_items:
-            sheet = make_contact_sheet(sheet_items, scale=3)
-            sheet.save(os.path.join(fdir, "_拼图预览.png"))
+    sleep_base = Path(BASE) / "output" / "shime47.png"
+    if sleep_base.is_file():
+        directory = review_dir / "合成原料"
+        directory.mkdir()
+        shutil.copy2(sleep_base, directory / "01_shime47.png")
+        summary_lines.append("| [合成原料/](合成原料/) | 睡觉合成底图 | shime47 |")
 
-        # Compact unique frame list for README
-        uniq = []
-        for act in act_names:
-            for img_name, _, _, _ in action_poses.get(act, []):
-                if img_name not in uniq:
-                    uniq.append(img_name)
-        summary_lines.append(f"| `{folder}/` | {', '.join(folder_desc)} | {', '.join(uniq)} |")
-
-    # Put sleep base frame shime47.png in 07_睡觉Zzz_Sleep if present
-    sleep_base = os.path.join(BASE, "output", "shime47.png")
-    if os.path.isfile(sleep_base):
-        shutil.copy2(sleep_base, os.path.join(REVIEW_DIR, "07_睡觉Zzz_Sleep", "_底图无Zzz_output_shime47.png"))
-
-    # Collect unused frames in runner img dir
-    all_runner_pngs = sorted(
-        (f for f in os.listdir(RUNNER_IMG_DIR) if f.startswith("shime") and f.endswith(".png")),
-        key=lambda x: int(x[5:-4]) if x[5:-4].isdigit() else 999,
+    unused = sorted(
+        (source for source in Path(RUNNER_IMG_DIR).glob("shime*.png") if source.name not in used_imgs),
+        key=lambda source: int(source.stem[5:]) if source.stem[5:].isdigit() else float("inf"),
     )
-    unused = [f for f in all_runner_pngs if f not in used_imgs]
-    udir = os.path.join(REVIEW_DIR, "99_未引用或备用帧_Unused")
-    os.makedirs(udir, exist_ok=True)
-    unused_items = []
-    for f in unused:
-        src = os.path.join(RUNNER_IMG_DIR, f)
-        dst = os.path.join(udir, f)
-        shutil.copy2(src, dst)
-        unused_items.append((f, dst))
-    if unused_items:
-        make_contact_sheet(unused_items, scale=2).save(os.path.join(udir, "_拼图预览.png"))
-    summary_lines.append(f"| `99_未引用或备用帧_Unused/` | 未被 actions.xml 引用 ({len(unused)} 张) | {', '.join(unused)} |")
+    if unused:
+        directory = review_dir / "未引用帧"
+        directory.mkdir()
+        unused_items = []
+        for index, source in enumerate(unused, 1):
+            destination = directory / f"{index:02d}_{source.name}"
+            shutil.copy2(source, destination)
+            unused_items.append((source.name, destination))
+        make_contact_sheet(unused_items, scale=2).save(directory / "_拼图预览.png")
+        summary_lines.append(f"| [未引用帧/](未引用帧/) | {len(unused)} 张 | |")
 
-    with open(os.path.join(REVIEW_DIR, "README.md"), "w", encoding="utf-8") as fp:
-        fp.write("\n".join(summary_lines) + "\n")
+    (review_dir / "README.md").write_bytes(("\n".join(summary_lines) + "\n").encode("utf-8"))
+    return len(used_imgs), len(unused)
 
-    print(f"Exported review folders to {REVIEW_DIR}")
-    print(f"Used in actions.xml: {len(used_imgs)} frames; Unused/Legacy: {len(unused)} frames")
+
+def main():
+    action_poses = parse_actions()
+    target = Path(REVIEW_DIR).absolute()
+    if target.resolve() != target:
+        raise ValueError(f"审核目录不能指向其他位置：{target}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=f".{target.name}-", dir=target.parent) as temporary:
+        staging = Path(temporary)
+        generated = staging / "generated"
+        generated.mkdir()
+        used, unused = export_actions(generated, action_poses)
+
+        previous = staging / "previous"
+        if target.exists():
+            target.rename(previous)
+        try:
+            generated.rename(target)
+        except OSError:
+            if previous.exists():
+                previous.rename(target)
+            raise
+
+    print(f"Exported review folders to {target}")
+    print(f"Used in actions.xml: {used} frames; Unused/Legacy: {unused} frames")
 
 
 if __name__ == "__main__":

@@ -16,10 +16,10 @@
 ## 目录结构
 
 ```
-sprites/            源图（只读，当前 74 张）
+sprites/            原图（具体动作目录内使用 NN_shimeN.png，本机素材）
 output/             后处理与合成中间产物（postprocess.py / make_props.py 生成）
 img/DesktopPet/     87 帧角色包（fill_frames.py 合成，含手工手术帧；当前 conf 引用 57 帧）
-review_actions/     按动作分类的人工审核目录（export_review_folders.py 生成，含拼图与动图预览）
+review_actions/     一动作一目录的审核图（含帧序索引、拼图与动图）
 conf/               行为配置交付镜像（真源在 tools/runner/conf/）
 tools/runner/       运行器（DesktopPet.jar + DesktopPet.ico 图标 + 便携 JDK25）
 pet/                自研桌宠运行器（PyQt6，托盘用 pet/icon.png）
