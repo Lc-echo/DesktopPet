@@ -1,6 +1,7 @@
 # 追踪猫窗口(SunAwtWindow)位置随时间变化，输出 CSV
 import ctypes, time, sys
 from ctypes import wintypes
+from pathlib import Path
 
 user32 = ctypes.windll.user32
 EnumProc = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
@@ -18,7 +19,7 @@ def find_mascot():
     user32.EnumWindows(EnumProc(cb), 0)
     return found[0] if found else None
 
-out = sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\25646\Desktop\DesktopPet\output\_track.csv"
+out = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent.parent / "output" / "_track.csv")
 duration = float(sys.argv[2]) if len(sys.argv) > 2 else 90.0
 t0 = time.time()
 with open(out, "w", encoding="utf-8") as f:

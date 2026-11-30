@@ -3,6 +3,7 @@ import ctypes
 import sys
 import time
 from ctypes import wintypes
+from pathlib import Path
 
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
@@ -29,7 +30,7 @@ def find_mascot():
     return found[0] if found else None
 
 
-out = sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\25646\Desktop\DesktopPet\output\_track_dpi.csv"
+out = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent.parent / "output" / "_track_dpi.csv")
 duration = float(sys.argv[2]) if len(sys.argv) > 2 else 120.0
 t0 = time.time()
 with open(out, "w", encoding="utf-8") as f:

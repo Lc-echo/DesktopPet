@@ -1,8 +1,10 @@
 # 核对 actions.xml 与 behaviors.xml 的接线一致性
+from pathlib import Path
 import re, sys
-base = r"C:\Users\25646\Desktop\DesktopPet\tools\runner\conf"
-act_txt = open(base + r"\actions.xml", encoding="utf-8").read()
-beh_txt = open(base + r"\behaviors.xml", encoding="utf-8").read()
+
+base = Path(__file__).resolve().parent.parent / "tools" / "runner" / "conf"
+act_txt = (base / "actions.xml").read_text(encoding="utf-8")
+beh_txt = (base / "behaviors.xml").read_text(encoding="utf-8")
 
 # actions.xml 里定义的 Action 名
 defined = set(re.findall(r'<Action\s+Name="([^"]+)"', act_txt))
